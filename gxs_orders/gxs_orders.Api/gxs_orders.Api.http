@@ -1,0 +1,63 @@
+@gxs_orders.Api_HostAddress = http://localhost:5149
+
+### List products
+GET {{gxs_orders.Api_HostAddress}}/api/products
+
+### Get product
+GET {{gxs_orders.Api_HostAddress}}/api/products/1
+
+### Create TShirt
+POST {{gxs_orders.Api_HostAddress}}/api/products
+Content-Type: application/json
+
+{
+  "productType": "TShirt",
+  "sku": "TSH-001",
+  "name": "Camiseta Arte",
+  "price": 19.99,
+  "size": "M",
+  "color": "Negro"
+}
+
+### Create Mug
+POST {{gxs_orders.Api_HostAddress}}/api/products
+Content-Type: application/json
+
+{
+  "productType": "Mug",
+  "sku": "MUG-001",
+  "name": "Taza Arte",
+  "price": 9.5,
+  "capacityMl": 350,
+  "color": "Blanco"
+}
+
+### Create Poster
+POST {{gxs_orders.Api_HostAddress}}/api/products
+Content-Type: application/json
+
+{
+  "productType": "Poster",
+  "sku": "POS-001",
+  "name": "Poster Arte",
+  "price": 14,
+  "heightCm": 70,
+  "widthCm": 50,
+  "paper": "Mate"
+}
+
+### Update product (type cannot change)
+PUT {{gxs_orders.Api_HostAddress}}/api/products/1
+Content-Type: application/json
+
+{
+  "productType": "TShirt",
+  "sku": "TSH-001",
+  "name": "Camiseta Arte v2",
+  "price": 21.5,
+  "size": "L",
+  "color": "Blanco"
+}
+
+### Delete product
+DELETE {{gxs_orders.Api_HostAddress}}/api/products/1
