@@ -1,0 +1,22 @@
+using FluentValidation;
+using gxs_orders.Api.Application.Products;
+using gxs_orders.Api.Application.Products.Factories;
+using gxs_orders.Api.Application.Products.Validators;
+
+namespace gxs_orders.Api.DependencyInjection;
+
+public static class ApplicationServiceExtensions
+{
+    public static IServiceCollection AddApplication(this IServiceCollection services)
+    {
+        services.AddValidatorsFromAssemblyContaining<CreateProductValidator>();
+
+        services.AddSingleton<IProductFactory, TShirtFactory>();
+        services.AddSingleton<IProductFactory, MugFactory>();
+        services.AddSingleton<IProductFactory, PosterFactory>();
+        services.AddSingleton<IProductFactoryResolver, ProductFactoryResolver>();
+        services.AddScoped<IProductService, ProductService>();
+
+        return services;
+    }
+}
