@@ -21,6 +21,8 @@ public class ProductMapping : IEntityTypeConfiguration<Product>
         builder.Property(p => p.Sku).IsRequired().HasMaxLength(50);
         builder.Property(p => p.Name).IsRequired().HasMaxLength(200);
         builder.Property(p => p.Price).HasColumnType("decimal(18,2)");
+        builder.Property(p => p.CreatedBy).IsRequired().HasMaxLength(100);
+        builder.Property(p => p.UpdatedBy).HasMaxLength(100);
 
         builder.HasIndex(p => p.Sku).IsUnique();
     }
