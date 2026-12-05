@@ -11,9 +11,6 @@ public record OrderRequest
     [StringLength(2000)]
     public string? Description { get; init; }
 
-    [EnumDataType(typeof(OrderStatus))]
-    public OrderStatus Status { get; init; } = OrderStatus.Recibida;
-
     [Required, MinLength(1)]
     public List<OrderDetailRequest> Details { get; init; } = new();
 }

@@ -5,6 +5,7 @@ using gxs_orders.Api.Application.Common.Interfaces;
 using gxs_orders.Api.Application.Common.Paging;
 using gxs_orders.Api.Application.Common.Results;
 using gxs_orders.Api.Application.Orders.Dtos;
+using gxs_orders.Api.Application.Orders.States;
 using gxs_orders.Api.Domain.Entities.Orders;
 
 namespace gxs_orders.Api.Application.Orders;
@@ -14,15 +15,18 @@ public class OrderService : IOrderService
     private readonly IOrderRepository _orders;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IValidator<OrderRequest> _validator;
+    private readonly IOrderStateResolver _stateResolver;
 
     public OrderService(
         IOrderRepository orders,
         IUnitOfWork unitOfWork,
-        IValidator<OrderRequest> validator)
+        IValidator<OrderRequest> validator,
+        IOrderStateResolver stateResolver)
     {
         _orders = orders;
         _unitOfWork = unitOfWork;
         _validator = validator;
+        _stateResolver = stateResolver;
     }
 
     public async Task<Result<PagedResponse<OrderResponse>>> SearchAsync(OrderSearchRequest request, CancellationToken cancellationToken = default)
@@ -56,7 +60,7 @@ public class OrderService : IOrderService
             CustomerId = request.CustomerId,
             OrderDate = DateTime.UtcNow,
             Description = request.Description,
-            Status = request.Status,
+            Status = OrderStatus.Recibida,
             CreatedBy = AuditUser.System,
             OrderDetails = request.Details
                 .Select(d => new OrderDetail
@@ -85,7 +89,6 @@ public class OrderService : IOrderService
 
         order.CustomerId = request.CustomerId;
         order.Description = request.Description;
-        order.Status = request.Status;
         order.UpdatedAt = DateTime.UtcNow;
         order.UpdatedBy = AuditUser.System;
 
@@ -109,6 +112,21 @@ public class OrderService : IOrderService
                 existing.Price = detailRequest.Price;
             }
         }
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Ok(OrderResponse.From(order));
+    }
+
+    public async Task<Result<OrderResponse>> ChangeStatusAsync(int id, ChangeOrderStatusRequest request, CancellationToken cancellationToken = default)
+    {
+        Order? order = await _orders.GetByIdAsync(id, cancellationToken);
+        if (order is null)
+            return Result.NotFound($"No se encontró la orden con id '{id}'.");
+
+        IOrderState state = _stateResolver.Resolve(order.Status);
+        Result transition = await state.TransitionToAsync(order, request.Status!.Value, cancellationToken);
+        if (!transition.IsSuccess)
+            return transition;
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Ok(OrderResponse.From(order));
