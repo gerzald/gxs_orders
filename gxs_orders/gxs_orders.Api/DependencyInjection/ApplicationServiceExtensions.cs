@@ -1,4 +1,5 @@
 using FluentValidation;
+using gxs_orders.Api.Application.Orders;
 using gxs_orders.Api.Application.Products;
 using gxs_orders.Api.Application.Products.Factories;
 using gxs_orders.Api.Application.Products.Validators;
@@ -16,6 +17,7 @@ public static class ApplicationServiceExtensions
         services.AddSingleton<IProductFactory, PosterFactory>();
         services.AddSingleton<IProductFactoryResolver, ProductFactoryResolver>();
         services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<IOrderService, OrderService>();
 
         return services;
     }

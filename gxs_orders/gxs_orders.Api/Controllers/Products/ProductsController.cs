@@ -18,24 +18,31 @@ public class ProductsController : ControllerBase
 
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<ProductResponse>>> List(CancellationToken cancellationToken)
-        => this.ToActionResult(await _products.ListAsync(cancellationToken));
+    {
+        return this.ToActionResult(await _products.ListAsync(cancellationToken));
+    }
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ProductResponse>> Get(int id, CancellationToken cancellationToken)
-        => this.ToActionResult(await _products.GetAsync(id, cancellationToken));
+    {
+        return this.ToActionResult(await _products.GetAsync(id, cancellationToken));
+    }
 
     [HttpPost]
     public async Task<ActionResult<ProductResponse>> Create(ProductRequest request, CancellationToken cancellationToken)
-        => this.ToCreatedAtActionResult(
-            await _products.CreateAsync(request, cancellationToken),
-            nameof(Get),
-            product => new { id = product.Id });
+    {
+        return this.ToActionResult(await _products.CreateAsync(request, cancellationToken));
+    }
 
     [HttpPut("{id:int}")]
     public async Task<ActionResult<ProductResponse>> Update(int id, ProductRequest request, CancellationToken cancellationToken)
-        => this.ToActionResult(await _products.UpdateAsync(id, request, cancellationToken));
+    {
+        return this.ToActionResult(await _products.UpdateAsync(id, request, cancellationToken));
+    }
 
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
-        => this.ToActionResult(await _products.DeleteAsync(id, cancellationToken));
+    {
+        return this.ToActionResult(await _products.DeleteAsync(id, cancellationToken));
+    }
 }

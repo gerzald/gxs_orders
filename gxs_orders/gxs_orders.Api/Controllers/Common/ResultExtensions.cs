@@ -21,18 +21,6 @@ public static class ResultExtensions
         return ToErrorResult(controller, result);
     }
 
-    public static ActionResult<T> ToCreatedAtActionResult<T>(
-        this ControllerBase controller,
-        Result<T> result,
-        string actionName,
-        Func<T, object> routeValues)
-    {
-        if (result.IsSuccess)
-            return controller.CreatedAtAction(actionName, routeValues(result.Value!), result.Value);
-
-        return ToErrorResult(controller, result);
-    }
-
     private static ObjectResult ToErrorResult(ControllerBase controller, IOperationResult result)
     {
         switch (result.Status)
