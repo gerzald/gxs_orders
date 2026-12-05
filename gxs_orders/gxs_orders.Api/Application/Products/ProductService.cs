@@ -1,5 +1,6 @@
 using FluentValidation;
 using FluentValidation.Results;
+using gxs_orders.Api.Application.Common;
 using gxs_orders.Api.Application.Common.Interfaces;
 using gxs_orders.Api.Application.Common.Results;
 using gxs_orders.Api.Application.Products.Dtos;
@@ -50,6 +51,7 @@ public class ProductService : IProductService
             return Result.ValidationError(validation.Errors);
 
         Product product = _factories.Resolve(request).Create(request);
+        product.CreatedBy = AuditUser.System;
 
         _products.Add(product);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -71,6 +73,7 @@ public class ProductService : IProductService
 
         factory.Update(product, request);
         product.UpdatedAt = DateTime.UtcNow;
+        product.UpdatedBy = AuditUser.System;
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Ok(ProductResponse.From(product));

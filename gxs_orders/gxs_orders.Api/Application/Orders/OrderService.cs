@@ -1,5 +1,6 @@
 using FluentValidation;
 using FluentValidation.Results;
+using gxs_orders.Api.Application.Common;
 using gxs_orders.Api.Application.Common.Interfaces;
 using gxs_orders.Api.Application.Common.Paging;
 using gxs_orders.Api.Application.Common.Results;
@@ -56,6 +57,7 @@ public class OrderService : IOrderService
             OrderDate = DateTime.UtcNow,
             Description = request.Description,
             Status = request.Status,
+            CreatedBy = AuditUser.System,
             OrderDetails = request.Details
                 .Select(d => new OrderDetail
                 {
@@ -85,6 +87,7 @@ public class OrderService : IOrderService
         order.Description = request.Description;
         order.Status = request.Status;
         order.UpdatedAt = DateTime.UtcNow;
+        order.UpdatedBy = AuditUser.System;
 
         order.OrderDetails.RemoveAll(d => request.Details.All(r => r.ProductId != d.ProductId));
 

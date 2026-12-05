@@ -33,6 +33,11 @@ namespace gxs_orders.Api.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -46,12 +51,42 @@ namespace gxs_orders.Api.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
                         .IsUnique();
 
                     b.ToTable("Customers", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "system",
+                            Email = "ana.perez@example.com",
+                            Name = "Ana Pérez"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "system",
+                            Email = "luis.gomez@example.com",
+                            Name = "Luis Gómez"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "system",
+                            Email = "maria.lopez@example.com",
+                            Name = "María López"
+                        });
                 });
 
             modelBuilder.Entity("gxs_orders.Api.Domain.Entities.Orders.Order", b =>
@@ -64,6 +99,11 @@ namespace gxs_orders.Api.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<int>("CustomerId")
                         .HasColumnType("int");
@@ -83,6 +123,10 @@ namespace gxs_orders.Api.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CustomerId");
@@ -90,6 +134,38 @@ namespace gxs_orders.Api.Infrastructure.Persistence.Migrations
                     b.HasIndex("Status");
 
                     b.ToTable("Orders", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "system",
+                            CustomerId = 1,
+                            Description = "Pedido de camisetas y tazas",
+                            OrderDate = new DateTime(2026, 1, 5, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Recibida"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "system",
+                            CustomerId = 2,
+                            Description = "Pedido de pósters",
+                            OrderDate = new DateTime(2026, 1, 10, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "EnProduccion"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "system",
+                            CustomerId = 3,
+                            Description = "Pedido mixto",
+                            OrderDate = new DateTime(2026, 1, 15, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Status = "Entregada"
+                        });
                 });
 
             modelBuilder.Entity("gxs_orders.Api.Domain.Entities.Orders.OrderAttachment", b =>
@@ -118,6 +194,22 @@ namespace gxs_orders.Api.Infrastructure.Persistence.Migrations
                     b.HasIndex("OrderId");
 
                     b.ToTable("OrderAttachments", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            OrderId = 1,
+                            Type = "image/png",
+                            Url = "https://example.com/arte/orden-1-diseno.png"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            OrderId = 2,
+                            Type = "application/pdf",
+                            Url = "https://example.com/arte/orden-2-poster.pdf"
+                        });
                 });
 
             modelBuilder.Entity("gxs_orders.Api.Domain.Entities.Orders.OrderDetail", b =>
@@ -139,6 +231,50 @@ namespace gxs_orders.Api.Infrastructure.Persistence.Migrations
                     b.HasIndex("ProductId");
 
                     b.ToTable("OrderDetails", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            OrderId = 1,
+                            ProductId = 1,
+                            Price = 19.99m,
+                            Quantity = 2
+                        },
+                        new
+                        {
+                            OrderId = 1,
+                            ProductId = 3,
+                            Price = 9.99m,
+                            Quantity = 1
+                        },
+                        new
+                        {
+                            OrderId = 2,
+                            ProductId = 5,
+                            Price = 14.99m,
+                            Quantity = 3
+                        },
+                        new
+                        {
+                            OrderId = 2,
+                            ProductId = 6,
+                            Price = 24.99m,
+                            Quantity = 1
+                        },
+                        new
+                        {
+                            OrderId = 3,
+                            ProductId = 2,
+                            Price = 29.99m,
+                            Quantity = 1
+                        },
+                        new
+                        {
+                            OrderId = 3,
+                            ProductId = 4,
+                            Price = 12.99m,
+                            Quantity = 2
+                        });
                 });
 
             modelBuilder.Entity("gxs_orders.Api.Domain.Entities.Products.Product", b =>
@@ -151,6 +287,11 @@ namespace gxs_orders.Api.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -172,6 +313,10 @@ namespace gxs_orders.Api.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
@@ -200,6 +345,30 @@ namespace gxs_orders.Api.Infrastructure.Persistence.Migrations
                         .HasColumnName("Color");
 
                     b.HasDiscriminator().HasValue("Mug");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "system",
+                            Name = "Taza Estándar",
+                            Price = 9.99m,
+                            Sku = "MUG-001",
+                            CapacityMl = 330,
+                            Color = "Blanco"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "system",
+                            Name = "Taza Grande",
+                            Price = 12.99m,
+                            Sku = "MUG-002",
+                            CapacityMl = 450,
+                            Color = "Negro"
+                        });
                 });
 
             modelBuilder.Entity("gxs_orders.Api.Domain.Entities.Products.Poster", b =>
@@ -218,6 +387,32 @@ namespace gxs_orders.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("decimal(6,2)");
 
                     b.HasDiscriminator().HasValue("Poster");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 5,
+                            CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "system",
+                            Name = "Póster A3",
+                            Price = 14.99m,
+                            Sku = "POS-001",
+                            HeightCm = 42.0m,
+                            Paper = "Mate",
+                            WidthCm = 29.7m
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "system",
+                            Name = "Póster A2",
+                            Price = 24.99m,
+                            Sku = "POS-002",
+                            HeightCm = 59.4m,
+                            Paper = "Brillante",
+                            WidthCm = 42.0m
+                        });
                 });
 
             modelBuilder.Entity("gxs_orders.Api.Domain.Entities.Products.TShirt", b =>
@@ -237,6 +432,30 @@ namespace gxs_orders.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(10)");
 
                     b.HasDiscriminator().HasValue("TShirt");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "system",
+                            Name = "Camiseta Clásica",
+                            Price = 19.99m,
+                            Sku = "TSH-001",
+                            Color = "Blanco",
+                            Size = "M"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "system",
+                            Name = "Camiseta Premium",
+                            Price = 29.99m,
+                            Sku = "TSH-002",
+                            Color = "Negro",
+                            Size = "L"
+                        });
                 });
 
             modelBuilder.Entity("gxs_orders.Api.Domain.Entities.Orders.Order", b =>

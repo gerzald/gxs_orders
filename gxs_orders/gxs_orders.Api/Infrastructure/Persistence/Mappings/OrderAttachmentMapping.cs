@@ -20,5 +20,9 @@ public class OrderAttachmentMapping : IEntityTypeConfiguration<OrderAttachment>
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(a => a.OrderId);
+
+        builder.HasData(
+            new OrderAttachment { Id = 1, OrderId = 1, Url = "https://example.com/arte/orden-1-diseno.png", Type = "image/png" },
+            new OrderAttachment { Id = 2, OrderId = 2, Url = "https://example.com/arte/orden-2-poster.pdf", Type = "application/pdf" });
     }
 }
