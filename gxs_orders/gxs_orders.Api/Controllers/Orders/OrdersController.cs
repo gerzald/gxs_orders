@@ -49,6 +49,12 @@ public class OrdersController : ControllerBase
         return this.ToActionResult(await _orders.UpdateAsync(id, request, cancellationToken));
     }
 
+    [HttpPost("{id:int}/estado")]
+    public async Task<ActionResult<OrderResponse>> ChangeStatus(int id, ChangeOrderStatusRequest request, CancellationToken cancellationToken)
+    {
+        return this.ToActionResult(await _orders.ChangeStatusAsync(id, request, cancellationToken));
+    }
+
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {

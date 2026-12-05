@@ -7,5 +7,6 @@ public enum OrderStatus
     Aprobada = 2,
     EnProduccion = 3,
     Enviada = 4,
-    Entregada = 5
+    Entregada = 5,
+    Rechazada = 6
 }
