@@ -13,20 +13,20 @@ public static class ApplicationServiceExtensions
     {
         services.AddValidatorsFromAssemblyContaining<CreateProductValidator>();
 
-        services.AddSingleton<IProductFactory, TShirtFactory>();
-        services.AddSingleton<IProductFactory, MugFactory>();
-        services.AddSingleton<IProductFactory, PosterFactory>();
-        services.AddSingleton<IProductFactoryResolver, ProductFactoryResolver>();
+        services.AddTransient<IProductFactory, TShirtFactory>();
+        services.AddTransient<IProductFactory, MugFactory>();
+        services.AddTransient<IProductFactory, PosterFactory>();
+        services.AddTransient<IProductFactoryResolver, ProductFactoryResolver>();
         services.AddScoped<IProductService, ProductService>();
-        services.AddSingleton<IOrderState, RecibidaState>();
-        services.AddSingleton<IOrderState, EnRevisionState>();
-        services.AddSingleton<IOrderState, AprobadaState>();
-        services.AddSingleton<IOrderState, EnProduccionState>();
-        services.AddSingleton<IOrderState, EnviadaState>();
-        services.AddSingleton<IOrderState, EntregadaState>();
-        services.AddSingleton<IOrderState, RechazadaState>();
-        services.AddSingleton<IOrderStateResolver, OrderStateResolver>();
-        services.AddScoped<IOrderService, OrderService>();
+        services.AddTransient<IOrderState, RecibidaState>();
+        services.AddTransient<IOrderState, EnRevisionState>();
+        services.AddTransient<IOrderState, AprobadaState>();
+        services.AddTransient<IOrderState, EnProduccionState>();
+        services.AddTransient<IOrderState, EnviadaState>();
+        services.AddTransient<IOrderState, EntregadaState>();
+        services.AddTransient<IOrderState, RechazadaState>();
+        services.AddTransient<IOrderStateResolver, OrderStateResolver>();
+        services.AddSingleton<IOrderService, OrderService>();
 
         return services;
     }
