@@ -20,6 +20,9 @@ public class ProductRepository : IProductRepository
     public async Task<IReadOnlyList<Product>> ListAsync(CancellationToken cancellationToken = default)
         => await _db.Products.AsNoTracking().OrderBy(p => p.Name).ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<Product>> ListByIdsAsync(IReadOnlyCollection<int> ids, CancellationToken cancellationToken = default)
+        => await _db.Products.AsNoTracking().Where(p => ids.Contains(p.Id)).ToListAsync(cancellationToken);
+
     public Task<bool> SkuExistsAsync(string sku, int? excludeId = null, CancellationToken cancellationToken = default)
     {
         string normalized = sku.Trim().ToUpperInvariant();

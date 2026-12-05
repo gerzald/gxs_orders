@@ -1,0 +1,124 @@
+using FluentValidation;
+using FluentValidation.Results;
+using gxs_orders.Api.Application.Common.Interfaces;
+using gxs_orders.Api.Application.Common.Paging;
+using gxs_orders.Api.Application.Common.Results;
+using gxs_orders.Api.Application.Orders.Dtos;
+using gxs_orders.Api.Domain.Entities.Orders;
+
+namespace gxs_orders.Api.Application.Orders;
+
+public class OrderService : IOrderService
+{
+    private readonly IOrderRepository _orders;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly IValidator<OrderRequest> _validator;
+
+    public OrderService(
+        IOrderRepository orders,
+        IUnitOfWork unitOfWork,
+        IValidator<OrderRequest> validator)
+    {
+        _orders = orders;
+        _unitOfWork = unitOfWork;
+        _validator = validator;
+    }
+
+    public async Task<Result<PagedResponse<OrderResponse>>> SearchAsync(OrderSearchRequest request, CancellationToken cancellationToken = default)
+    {
+        (List<Order> orders, int totalCount) = await _orders.SearchAsync(
+            request.CustomerId, request.Status, request.Page, request.Size, cancellationToken);
+
+        List<OrderResponse> items = orders.Select(OrderResponse.From).ToList();
+        int totalPages = (int)Math.Ceiling(totalCount / (double)request.Size);
+
+        return Result.Ok(new PagedResponse<OrderResponse>(items, request.Page, request.Size, totalCount, totalPages));
+    }
+
+    public async Task<Result<OrderResponse>> GetAsync(int id, CancellationToken cancellationToken = default)
+    {
+        Order? order = await _orders.GetByIdAsync(id, cancellationToken);
+        if (order is null)
+            return Result.NotFound($"No se encontró la orden con id '{id}'.");
+
+        return Result.Ok(OrderResponse.From(order));
+    }
+
+    public async Task<Result<OrderResponse>> CreateAsync(OrderRequest request, CancellationToken cancellationToken = default)
+    {
+        ValidationResult validation = await _validator.ValidateAsync(request, cancellationToken);
+        if (!validation.IsValid)
+            return Result.ValidationError(validation.Errors);
+
+        Order order = new()
+        {
+            CustomerId = request.CustomerId,
+            OrderDate = DateTime.UtcNow,
+            Description = request.Description,
+            Status = request.Status,
+            OrderDetails = request.Details
+                .Select(d => new OrderDetail
+                {
+                    ProductId = d.ProductId,
+                    Quantity = d.Quantity,
+                    Price = d.Price
+                })
+                .ToList()
+        };
+
+        _orders.Add(order);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Ok(OrderResponse.From(order));
+    }
+
+    public async Task<Result<OrderResponse>> UpdateAsync(int id, OrderRequest request, CancellationToken cancellationToken = default)
+    {
+        Order? order = await _orders.GetByIdAsync(id, cancellationToken);
+        if (order is null)
+            return Result.NotFound($"No se encontró la orden con id '{id}'.");
+
+        ValidationResult validation = await _validator.ValidateAsync(request, cancellationToken);
+        if (!validation.IsValid)
+            return Result.ValidationError(validation.Errors);
+
+        order.CustomerId = request.CustomerId;
+        order.Description = request.Description;
+        order.Status = request.Status;
+        order.UpdatedAt = DateTime.UtcNow;
+
+        order.OrderDetails.RemoveAll(d => request.Details.All(r => r.ProductId != d.ProductId));
+
+        foreach (OrderDetailRequest detailRequest in request.Details)
+        {
+            OrderDetail? existing = order.OrderDetails.FirstOrDefault(d => d.ProductId == detailRequest.ProductId);
+            if (existing is null)
+            {
+                order.OrderDetails.Add(new OrderDetail
+                {
+                    ProductId = detailRequest.ProductId,
+                    Quantity = detailRequest.Quantity,
+                    Price = detailRequest.Price
+                });
+            }
+            else
+            {
+                existing.Quantity = detailRequest.Quantity;
+                existing.Price = detailRequest.Price;
+            }
+        }
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Ok(OrderResponse.From(order));
+    }
+
+    public async Task<Result> DeleteAsync(int id, CancellationToken cancellationToken = default)
+    {
+        Order? order = await _orders.GetByIdAsync(id, cancellationToken);
+        if (order is null)
+            return Result.NotFound($"No se encontró la orden con id '{id}'.");
+
+        _orders.Remove(order);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Ok();
+    }
+}
