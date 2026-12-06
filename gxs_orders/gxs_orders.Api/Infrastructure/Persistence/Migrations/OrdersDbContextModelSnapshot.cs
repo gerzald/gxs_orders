@@ -120,6 +120,10 @@ namespace gxs_orders.Api.Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<string>("TaskId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -132,6 +136,10 @@ namespace gxs_orders.Api.Infrastructure.Persistence.Migrations
                     b.HasIndex("CustomerId");
 
                     b.HasIndex("Status");
+
+                    b.HasIndex("TaskId")
+                        .IsUnique()
+                        .HasFilter("[TaskId] IS NOT NULL");
 
                     b.ToTable("Orders", (string)null);
 
@@ -275,6 +283,53 @@ namespace gxs_orders.Api.Infrastructure.Persistence.Migrations
                             Price = 12.99m,
                             Quantity = 2
                         });
+                });
+
+            modelBuilder.Entity("gxs_orders.Api.Domain.Entities.Orders.OrderStatusTransaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("IdempotencyKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime?>("SyncedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderStatusTransactions", (string)null);
                 });
 
             modelBuilder.Entity("gxs_orders.Api.Domain.Entities.Products.Product", b =>
@@ -608,6 +663,17 @@ namespace gxs_orders.Api.Infrastructure.Persistence.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("gxs_orders.Api.Domain.Entities.Orders.OrderStatusTransaction", b =>
+                {
+                    b.HasOne("gxs_orders.Api.Domain.Entities.Orders.Order", "Order")
+                        .WithMany("StatusTransactions")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("gxs_orders.Api.Domain.Entities.Customers.Customer", b =>
                 {
                     b.Navigation("Orders");
@@ -618,6 +684,8 @@ namespace gxs_orders.Api.Infrastructure.Persistence.Migrations
                     b.Navigation("OrderAttachments");
 
                     b.Navigation("OrderDetails");
+
+                    b.Navigation("StatusTransactions");
                 });
 #pragma warning restore 612, 618
         }

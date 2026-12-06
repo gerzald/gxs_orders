@@ -1,5 +1,7 @@
 using FluentValidation;
 using gxs_orders.Api.Application.Orders;
+using gxs_orders.Api.Application.Orders.Events;
+using gxs_orders.Api.Application.Orders.Observers;
 using gxs_orders.Api.Application.Orders.States;
 using gxs_orders.Api.Application.Products;
 using gxs_orders.Api.Application.Products.Factories;
@@ -18,6 +20,8 @@ public static class ApplicationServiceExtensions
         services.AddTransient<IProductFactory, PosterFactory>();
         services.AddTransient<IProductFactoryResolver, ProductFactoryResolver>();
         services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<IOrderStatusPublisher, OrderStatusPublisher>();
+        services.AddScoped<IOrderStatusObserver, TaskPlatformOrderStatusObserver>();
         services.AddTransient<IOrderState, RecibidaState>();
         services.AddTransient<IOrderState, EnRevisionState>();
         services.AddTransient<IOrderState, AprobadaState>();

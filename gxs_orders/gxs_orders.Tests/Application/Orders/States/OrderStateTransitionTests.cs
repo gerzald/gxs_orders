@@ -7,16 +7,7 @@ namespace gxs_orders.Tests.Application.Orders.States;
 
 public class OrderStateTransitionTests
 {
-    private static readonly OrderStateResolver Resolver = new(new List<IOrderState>
-    {
-        new RecibidaState(),
-        new EnRevisionState(),
-        new AprobadaState(),
-        new EnProduccionState(),
-        new EnviadaState(),
-        new EntregadaState(),
-        new RechazadaState()
-    });
+    private static readonly OrderStateResolver Resolver = OrderStateTestFactory.CreateResolver();
 
     public static IEnumerable<object[]> ValidTransitions => new List<object[]>
     {

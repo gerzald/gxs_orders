@@ -61,7 +61,6 @@ public class OrderService : IOrderService
             CustomerId = request.CustomerId,
             OrderDate = DateTime.UtcNow,
             Description = request.Description,
-            Status = OrderStatus.Recibida,
             CreatedBy = AuditUser.System,
             OrderDetails = request.Details
                 .Select(d => new OrderDetail
@@ -74,6 +73,7 @@ public class OrderService : IOrderService
         };
 
         _orders.Add(order);
+        await _stateResolver.Resolve(OrderStatus.Recibida).EnterAsync(order, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Ok(OrderResponse.From(order));
     }

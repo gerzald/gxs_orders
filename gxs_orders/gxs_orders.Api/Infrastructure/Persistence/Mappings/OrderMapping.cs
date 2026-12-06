@@ -13,6 +13,7 @@ public class OrderMapping : IEntityTypeConfiguration<Order>
 
         builder.Property(o => o.Description).HasMaxLength(2000);
         builder.Property(o => o.Status).HasConversion<string>().HasMaxLength(20);
+        builder.Property(o => o.TaskId).HasMaxLength(100);
         builder.Property(o => o.CreatedBy).IsRequired().HasMaxLength(100);
         builder.Property(o => o.UpdatedBy).HasMaxLength(100);
 
@@ -23,6 +24,7 @@ public class OrderMapping : IEntityTypeConfiguration<Order>
 
         builder.HasIndex(o => o.CustomerId);
         builder.HasIndex(o => o.Status);
+        builder.HasIndex(o => o.TaskId).IsUnique().HasFilter("[TaskId] IS NOT NULL");
 
         DateTime seedDate = new DateTime(2026, 12, 5);
         builder.HasData(
