@@ -1,3 +1,4 @@
+using gxs_orders.Api.Application.Common.Integrations.TaskPlatform;
 using gxs_orders.Api.Application.Common.Interfaces;
 using gxs_orders.Api.Application.Customers;
 using gxs_orders.Api.Application.Orders;
@@ -6,6 +7,7 @@ using gxs_orders.Api.Infrastructure.Persistence;
 using gxs_orders.Api.Infrastructure.Repositories.Customers;
 using gxs_orders.Api.Infrastructure.Repositories.Orders;
 using gxs_orders.Api.Infrastructure.Repositories.Products;
+using gxs_orders.Api.Infrastructure.Repositories.TaskPlatform;
 using Microsoft.EntityFrameworkCore;
 
 namespace gxs_orders.Api.DependencyInjection;
@@ -22,6 +24,7 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<ITaskPlatformListRepository, TaskPlatformListRepository>();
 
         return services;
     }

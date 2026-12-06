@@ -11,7 +11,8 @@ builder.Services.AddOpenApi();
 
 builder.Services
     .AddApplication()
-    .AddInfrastructure(builder.Configuration);
+    .AddInfrastructure(builder.Configuration)
+    .AddClients(builder.Configuration);
 
 WebApplication app = builder.Build();
 

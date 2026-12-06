@@ -26,7 +26,7 @@ public static class ApplicationServiceExtensions
         services.AddTransient<IOrderState, EntregadaState>();
         services.AddTransient<IOrderState, RechazadaState>();
         services.AddTransient<IOrderStateResolver, OrderStateResolver>();
-        services.AddSingleton<IOrderService, OrderService>();
+        services.AddScoped<IOrderService, OrderService>();
 
         return services;
     }

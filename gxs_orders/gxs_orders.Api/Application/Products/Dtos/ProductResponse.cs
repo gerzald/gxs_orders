@@ -25,17 +25,20 @@ public abstract record ProductResponse(int Id, string Sku, string Name, decimal 
 public sealed record TShirtResponse(int Id, string Sku, string Name, decimal Price, DateTime CreatedAt, string Size, string Color)
     : ProductResponse(Id, Sku, Name, Price, CreatedAt)
 {
+    [JsonIgnore]
     public override ProductType ProductType => ProductType.TShirt;
 }
 
 public sealed record MugResponse(int Id, string Sku, string Name, decimal Price, DateTime CreatedAt, int CapacityMl, string Color)
     : ProductResponse(Id, Sku, Name, Price, CreatedAt)
 {
+    [JsonIgnore]
     public override ProductType ProductType => ProductType.Mug;
 }
 
 public sealed record PosterResponse(int Id, string Sku, string Name, decimal Price, DateTime CreatedAt, decimal HeightCm, decimal WidthCm, string Paper)
     : ProductResponse(Id, Sku, Name, Price, CreatedAt)
 {
+    [JsonIgnore]
     public override ProductType ProductType => ProductType.Poster;
 }

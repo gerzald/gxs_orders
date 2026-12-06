@@ -25,6 +25,7 @@ public abstract record ProductRequest
 
 public sealed record TShirtRequest : ProductRequest
 {
+    [JsonIgnore]
     public override ProductType ProductType => ProductType.TShirt;
 
     [Required, StringLength(10)]
@@ -36,6 +37,7 @@ public sealed record TShirtRequest : ProductRequest
 
 public sealed record MugRequest : ProductRequest
 {
+    [JsonIgnore]
     public override ProductType ProductType => ProductType.Mug;
 
     [Range(1, 5000)]
@@ -47,6 +49,7 @@ public sealed record MugRequest : ProductRequest
 
 public sealed record PosterRequest : ProductRequest
 {
+    [JsonIgnore]
     public override ProductType ProductType => ProductType.Poster;
 
     [Range(typeof(decimal), "1", "9999.99")]
