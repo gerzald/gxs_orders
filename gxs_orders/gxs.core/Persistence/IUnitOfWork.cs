@@ -1,4 +1,4 @@
-namespace gxs_orders.Api.Application.Common.Interfaces;
+namespace gxs.core.Persistence;
 
 public interface IUnitOfWork
 {

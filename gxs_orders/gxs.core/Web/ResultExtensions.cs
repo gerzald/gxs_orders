@@ -1,7 +1,8 @@
-using gxs_orders.Api.Application.Common.Results;
+using gxs.core.Results;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
-namespace gxs_orders.Api.Controllers.Common;
+namespace gxs.core.Web;
 
 public static class ResultExtensions
 {
@@ -17,6 +18,14 @@ public static class ResultExtensions
     {
         if (result.IsSuccess)
             return controller.NoContent();
+
+        return ToErrorResult(controller, result);
+    }
+
+    public static ActionResult<T> ToCreatedResult<T>(this ControllerBase controller, Result<T> result)
+    {
+        if (result.IsSuccess)
+            return controller.StatusCode(StatusCodes.Status201Created, result.Value);
 
         return ToErrorResult(controller, result);
     }
@@ -40,6 +49,17 @@ public static class ResultExtensions
             case ResultStatus.NotFound:
                 return new NotFoundObjectResult(CreateProblem(
                     StatusCodes.Status404NotFound, "Recurso no encontrado.", result));
+
+            case ResultStatus.Conflict:
+                return new ConflictObjectResult(CreateProblem(
+                    StatusCodes.Status409Conflict, "Petición en conflicto.", result));
+
+            case ResultStatus.ExternalError:
+                return new ObjectResult(CreateProblem(
+                    StatusCodes.Status502BadGateway, "Error en la plataforma de tareas.", result))
+                {
+                    StatusCode = StatusCodes.Status502BadGateway
+                };
 
             default:
                 return new UnprocessableEntityObjectResult(CreateProblem(

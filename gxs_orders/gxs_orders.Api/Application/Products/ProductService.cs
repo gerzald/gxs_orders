@@ -1,8 +1,9 @@
 using FluentValidation;
 using FluentValidation.Results;
 using gxs_orders.Api.Application.Common;
-using gxs_orders.Api.Application.Common.Interfaces;
-using gxs_orders.Api.Application.Common.Results;
+using gxs.core.Persistence;
+using gxs.core.Results;
+using gxs_orders.Api.Application.Common.Validation;
 using gxs_orders.Api.Application.Products.Dtos;
 using gxs_orders.Api.Application.Products.Factories;
 using gxs_orders.Api.Domain.Entities.Products;
@@ -48,7 +49,7 @@ public class ProductService : IProductService
     {
         ValidationResult validation = await _createValidator.ValidateAsync(request, cancellationToken);
         if (!validation.IsValid)
-            return Result.ValidationError(validation.Errors);
+            return Result.ValidationError(validation.Errors.ToErrors());
 
         Product product = _factories.Resolve(request).Create(request);
         product.CreatedBy = AuditUser.System;

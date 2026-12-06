@@ -1,4 +1,4 @@
-using gxs_orders.Api.Application.Common.Interfaces;
+using gxs.core.Persistence;
 using gxs_orders.Api.Domain.Entities.Customers;
 using gxs_orders.Api.Domain.Entities.Orders;
 using gxs_orders.Api.Domain.Entities.Products;

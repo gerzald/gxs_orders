@@ -1,4 +1,4 @@
-namespace gxs_orders.Api.Application.Common.Results;
+namespace gxs.core.Results;
 
 public interface IOperationResult
 {

@@ -1,6 +1,4 @@
-using FluentValidation.Results;
-
-namespace gxs_orders.Api.Application.Common.Results;
+namespace gxs.core.Results;
 
 public class Result : IOperationResult
 {
@@ -21,13 +19,18 @@ public class Result : IOperationResult
     public static Result ValidationError(string message, string? field = null)
         => new(ResultStatus.ValidationError, [new Error(message, field)]);
 
-    public static Result ValidationError(IEnumerable<ValidationFailure> failures)
-        => new(ResultStatus.ValidationError,
-            failures.Select(f => new Error(f.ErrorMessage, f.PropertyName)).ToList());
+    public static Result ValidationError(IEnumerable<Error> errors)
+        => new(ResultStatus.ValidationError, errors.ToList());
 
     public static Result NotFound(string message)
         => new(ResultStatus.NotFound, [new Error(message)]);
 
     public static Result BusinessRuleViolation(string message)
         => new(ResultStatus.BusinessRuleViolation, [new Error(message)]);
+
+    public static Result Conflict(string message)
+        => new(ResultStatus.Conflict, [new Error(message)]);
+
+    public static Result ExternalError(string message)
+        => new(ResultStatus.ExternalError, [new Error(message)]);
 }
