@@ -1,6 +1,6 @@
 using gxs_orders.Api.Application.Products;
 using gxs_orders.Api.Application.Products.Dtos;
-using gxs_orders.Api.Controllers.Common;
+using gxs.core.Web;
 using Microsoft.AspNetCore.Mvc;
 
 namespace gxs_orders.Api.Controllers.Products;

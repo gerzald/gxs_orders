@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using gxs_orders.Api.Application.Common.Paging;
 using gxs_orders.Api.Application.Orders;
 using gxs_orders.Api.Application.Orders.Dtos;
-using gxs_orders.Api.Controllers.Common;
+using gxs.core.Web;
 using gxs_orders.Api.Domain.Entities.Orders;
 using Microsoft.AspNetCore.Mvc;
 

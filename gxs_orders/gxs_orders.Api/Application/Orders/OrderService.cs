@@ -1,9 +1,10 @@
 using FluentValidation;
 using FluentValidation.Results;
 using gxs_orders.Api.Application.Common;
-using gxs_orders.Api.Application.Common.Interfaces;
+using gxs.core.Persistence;
 using gxs_orders.Api.Application.Common.Paging;
-using gxs_orders.Api.Application.Common.Results;
+using gxs.core.Results;
+using gxs_orders.Api.Application.Common.Validation;
 using gxs_orders.Api.Application.Orders.Dtos;
 using gxs_orders.Api.Application.Orders.States;
 using gxs_orders.Api.Domain.Entities.Orders;
@@ -53,7 +54,7 @@ public class OrderService : IOrderService
     {
         ValidationResult validation = await _validator.ValidateAsync(request, cancellationToken);
         if (!validation.IsValid)
-            return Result.ValidationError(validation.Errors);
+            return Result.ValidationError(validation.Errors.ToErrors());
 
         Order order = new()
         {
@@ -85,7 +86,7 @@ public class OrderService : IOrderService
 
         ValidationResult validation = await _validator.ValidateAsync(request, cancellationToken);
         if (!validation.IsValid)
-            return Result.ValidationError(validation.Errors);
+            return Result.ValidationError(validation.Errors.ToErrors());
 
         order.CustomerId = request.CustomerId;
         order.Description = request.Description;

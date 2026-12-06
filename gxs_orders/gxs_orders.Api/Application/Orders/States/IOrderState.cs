@@ -1,4 +1,4 @@
-using gxs_orders.Api.Application.Common.Results;
+using gxs.core.Results;
 using gxs_orders.Api.Domain.Entities.Orders;
 
 namespace gxs_orders.Api.Application.Orders.States;

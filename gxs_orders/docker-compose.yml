@@ -30,5 +30,21 @@ services:
     ports:
       - "8080:8080"
 
+  taskplatform:
+    build:
+      context: .
+      dockerfile: Dockerfile.taskplatform
+    container_name: gxs_taskplatform_api
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__TaskPlatformDb: Server=sqlserver,1433;Database=gxs_taskplatform;User Id=sa;Password=${MSSQL_SA_PASSWORD:?define MSSQL_SA_PASSWORD};TrustServerCertificate=True;
+      Trello__ApiKey: ${TRELLO_API_KEY:-}
+      Trello__Token: ${TRELLO_TOKEN:-}
+    ports:
+      - "8081:8080"
+
 volumes:
   sqlserver_data:

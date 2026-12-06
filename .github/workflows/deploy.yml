@@ -64,8 +64,21 @@ jobs:
           tags: |
             gxs-orders-api:${{ github.sha }}
             gxs-orders-api:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=orders
+          cache-to: type=gha,mode=max,scope=orders
+
+      - name: Build TaskPlatform API image
+        uses: docker/build-push-action@v6
+        with:
+          context: gxs_orders
+          file: gxs_orders/Dockerfile.taskplatform
+          push: false
+          load: true
+          tags: |
+            gxs-taskplatform-api:${{ github.sha }}
+            gxs-taskplatform-api:latest
+          cache-from: type=gha,scope=taskplatform
+          cache-to: type=gha,mode=max,scope=taskplatform
 
       - name: Validate docker compose file
         env:

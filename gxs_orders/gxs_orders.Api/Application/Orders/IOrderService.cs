@@ -1,5 +1,5 @@
 using gxs_orders.Api.Application.Common.Paging;
-using gxs_orders.Api.Application.Common.Results;
+using gxs.core.Results;
 using gxs_orders.Api.Application.Orders.Dtos;
 
 namespace gxs_orders.Api.Application.Orders;

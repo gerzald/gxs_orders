@@ -1,5 +1,5 @@
 using gxs_orders.Api.Application.Common.Integrations.TaskPlatform;
-using gxs_orders.Api.Application.Common.Interfaces;
+using gxs.core.Persistence;
 using gxs_orders.Api.Application.Customers;
 using gxs_orders.Api.Application.Orders;
 using gxs_orders.Api.Application.Products;
