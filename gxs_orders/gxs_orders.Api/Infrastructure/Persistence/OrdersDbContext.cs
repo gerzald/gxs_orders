@@ -2,6 +2,7 @@ using gxs_orders.Api.Application.Common.Interfaces;
 using gxs_orders.Api.Domain.Entities.Customers;
 using gxs_orders.Api.Domain.Entities.Orders;
 using gxs_orders.Api.Domain.Entities.Products;
+using gxs_orders.Api.Domain.Entities.TaskPlatform;
 using gxs_orders.Api.Infrastructure.Persistence.Mappings;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,6 +15,7 @@ public class OrdersDbContext(DbContextOptions<OrdersDbContext> options) : DbCont
     public DbSet<OrderDetail> OrderDetails => Set<OrderDetail>();
     public DbSet<OrderAttachment> OrderAttachments => Set<OrderAttachment>();
     public DbSet<Product> Products => Set<Product>();
+    public DbSet<TaskPlatformList> TaskPlatformLists => Set<TaskPlatformList>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -25,5 +27,6 @@ public class OrdersDbContext(DbContextOptions<OrdersDbContext> options) : DbCont
         modelBuilder.ApplyConfiguration(new TShirtMapping());
         modelBuilder.ApplyConfiguration(new MugMapping());
         modelBuilder.ApplyConfiguration(new PosterMapping());
+        modelBuilder.ApplyConfiguration(new TaskPlatformListMapping());
     }
 }

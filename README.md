@@ -16,6 +16,24 @@
 - N Capas: para facilitar la separacion de responsabilidades (acceso a datos, logica de negocio, y presentacion) de toda la aplicación, permitir un facil escalamiento, y facil mantenibilidad, y testeo de los servicios de aplicacion y negocio.
 1. Capas: presentación, negocio, acceso a datos
 
+## Documentación de la API (OpenAPI)
+
+La API expone su especificación OpenAPI en:
+
+```
+https://localhost:7235/openapi/v1.json
+```
+
+### Importar en Postman
+1. En Postman, clic en **Import** (arriba a la izquierda).
+2. Pegar la URL del documento y clic en **Import**:
+   ```
+   https://localhost:7235/openapi/v1.json
+   ```
+3. Para actualizar tras cambios en la API, volver a importar la misma URL y elegir **Replace** o **Merge**.
+
+> En los endpoints de productos, el body debe incluir el discriminador `productType` (`TShirt`, `Mug` o `Poster`).
+
 ## Reto 1
 
 ### Patrones de diseño

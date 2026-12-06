@@ -1,4 +1,6 @@
 using gxs_orders.Api.DependencyInjection;
+using gxs_orders.Api.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -11,9 +13,16 @@ builder.Services.AddOpenApi();
 
 builder.Services
     .AddApplication()
-    .AddInfrastructure(builder.Configuration);
+    .AddInfrastructure(builder.Configuration)
+    .AddClients(builder.Configuration);
 
 WebApplication app = builder.Build();
+
+using (IServiceScope scope = app.Services.CreateScope())
+{
+    OrdersDbContext dbContext = scope.ServiceProvider.GetRequiredService<OrdersDbContext>();
+    dbContext.Database.Migrate();
+}
 
 if (app.Environment.IsDevelopment())
 {
