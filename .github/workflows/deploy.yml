@@ -83,4 +83,7 @@ jobs:
       - name: Validate docker compose file
         env:
           MSSQL_SA_PASSWORD: dummy
+          RABBITMQ_USER: dummy
+          RABBITMQ_PASSWORD: dummy
+          TASKPLATFORM_WEBHOOK_SECRET: dummy
         run: docker compose -f gxs_orders/docker-compose.yml config -q
