@@ -6,5 +6,7 @@ public interface ITaskRequestRepository
 {
     Task<TaskRequest?> GetByKeyAsync(string idempotencyKey, CancellationToken cancellationToken = default);
 
+    Task<List<string>> GetUnfinishedKeysAsync(CancellationToken cancellationToken = default);
+
     Task<bool> TryAddAsync(TaskRequest taskRequest, CancellationToken cancellationToken = default);
 }

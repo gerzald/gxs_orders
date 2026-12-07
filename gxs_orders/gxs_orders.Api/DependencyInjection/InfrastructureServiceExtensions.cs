@@ -23,6 +23,7 @@ public static class InfrastructureServiceExtensions
 
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IOrderRepository, OrderRepository>();
+        services.AddScoped<IOrderStatusTransactionRepository, OrderStatusTransactionRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<ITaskPlatformListRepository, TaskPlatformListRepository>();
 

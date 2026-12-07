@@ -1,3 +1,22 @@
+# Variables de entorno a definir antes de ejecutar `docker compose up`
+# (en el shell o en un archivo .env junto a este docker-compose.yml):
+#
+#   MSSQL_SA_PASSWORD           (obligatoria) Password del usuario sa de SQL Server.
+#   TASKPLATFORM_WEBHOOK_SECRET (obligatoria) Secreto compartido para firmar y validar
+#                               el webhook entre taskplatform y orders (mismo valor en ambas).
+#   RABBITMQ_USER               (obligatoria) Usuario de RabbitMQ (no uses guest: solo funciona en localhost).
+#   RABBITMQ_PASSWORD           (obligatoria) Password de RabbitMQ.
+#   TRELLO_API_KEY              (necesaria para usar Trello) API key de Trello.
+#   TRELLO_TOKEN                (necesaria para usar Trello) Token de Trello.
+#
+# Ejemplo de .env:
+#   MSSQL_SA_PASSWORD=Cambiar_Esta_Password_123
+#   TASKPLATFORM_WEBHOOK_SECRET=un-secreto-largo-y-aleatorio
+#   RABBITMQ_USER=gxs
+#   RABBITMQ_PASSWORD=Cambiar_Esta_Password_456
+#   TRELLO_API_KEY=xxxxxxxx
+#   TRELLO_TOKEN=xxxxxxxx
+
 services:
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
@@ -16,6 +35,24 @@ services:
       retries: 10
       start_period: 20s
 
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: gxs_rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?define RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?define RABBITMQ_PASSWORD}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
   api:
     build:
       context: .
@@ -27,6 +64,9 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__OrdersDb: Server=sqlserver,1433;Database=gxs_orders;User Id=sa;Password=${MSSQL_SA_PASSWORD:?define MSSQL_SA_PASSWORD};TrustServerCertificate=True;
+      TaskPlatform__BaseUrl: http://taskplatform:8080/
+      TaskPlatform__CallbackUrl: http://api:8080/api/webhooks/taskplatform
+      Webhooks__TaskPlatform__Secret: ${TASKPLATFORM_WEBHOOK_SECRET:?define TASKPLATFORM_WEBHOOK_SECRET}
     ports:
       - "8080:8080"
 
@@ -38,13 +78,20 @@ services:
     depends_on:
       sqlserver:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__TaskPlatformDb: Server=sqlserver,1433;Database=gxs_taskplatform;User Id=sa;Password=${MSSQL_SA_PASSWORD:?define MSSQL_SA_PASSWORD};TrustServerCertificate=True;
       Trello__ApiKey: ${TRELLO_API_KEY:-}
       Trello__Token: ${TRELLO_TOKEN:-}
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__UserName: ${RABBITMQ_USER:?define RABBITMQ_USER}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD:?define RABBITMQ_PASSWORD}
+      Webhooks__Secret: ${TASKPLATFORM_WEBHOOK_SECRET:?define TASKPLATFORM_WEBHOOK_SECRET}
     ports:
       - "8081:8080"
 
 volumes:
   sqlserver_data:
+  rabbitmq_data:

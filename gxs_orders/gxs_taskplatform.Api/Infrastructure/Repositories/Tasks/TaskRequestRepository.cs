@@ -12,6 +12,15 @@ public class TaskRequestRepository(TaskPlatformDbContext db) : ITaskRequestRepos
         return db.TaskRequests.FirstOrDefaultAsync(r => r.IdempotencyKey == idempotencyKey, cancellationToken);
     }
 
+    public Task<List<string>> GetUnfinishedKeysAsync(CancellationToken cancellationToken = default)
+    {
+        return db.TaskRequests
+            .Where(r => r.Status == TaskRequestStatus.Pending || (r.Status == TaskRequestStatus.Completed && r.NotifiedAt == null))
+            .OrderBy(r => r.CreatedAt)
+            .Select(r => r.IdempotencyKey)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<bool> TryAddAsync(TaskRequest taskRequest, CancellationToken cancellationToken = default)
     {
         db.TaskRequests.Add(taskRequest);

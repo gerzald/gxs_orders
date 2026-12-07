@@ -10,4 +10,6 @@ public sealed record TaskRequestResponse(
     TaskResponse? Response,
     string? Error,
     DateTime CreatedAt,
-    DateTime? UpdatedAt);
+    DateTime? UpdatedAt,
+    DateTime? NotifiedAt = null,
+    bool Replayed = false);

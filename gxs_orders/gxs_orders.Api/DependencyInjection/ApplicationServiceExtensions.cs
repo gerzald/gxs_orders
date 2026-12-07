@@ -1,6 +1,9 @@
 using FluentValidation;
 using gxs_orders.Api.Application.Orders;
 using gxs_orders.Api.Application.Orders.Events;
+using gxs_orders.Api.Application.Orders.Integrations;
+using gxs_orders.Api.Application.Orders.Webhooks;
+using gxs_orders.Api.Controllers.Webhooks;
 using gxs_orders.Api.Application.Orders.Observers;
 using gxs_orders.Api.Application.Orders.States;
 using gxs_orders.Api.Application.Products;
@@ -22,6 +25,9 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IProductService, ProductService>();
         services.AddScoped<IOrderStatusPublisher, OrderStatusPublisher>();
         services.AddScoped<IOrderStatusObserver, TaskPlatformOrderStatusObserver>();
+        services.AddScoped<ITaskPlatformSynchronizer, TaskPlatformSynchronizer>();
+        services.AddScoped<ITaskPlatformWebhookService, TaskPlatformWebhookService>();
+        services.AddScoped<TaskPlatformSignatureFilter>();
         services.AddTransient<IOrderState, RecibidaState>();
         services.AddTransient<IOrderState, EnRevisionState>();
         services.AddTransient<IOrderState, AprobadaState>();
