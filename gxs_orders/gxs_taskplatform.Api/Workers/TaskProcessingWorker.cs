@@ -41,8 +41,8 @@ public class TaskProcessingWorker : BackgroundService
         try
         {
             using IServiceScope scope = _scopeFactory.CreateScope();
-            ITaskRequestRepository requests = scope.ServiceProvider.GetRequiredService<ITaskRequestRepository>();
-            List<string> keys = await requests.GetUnfinishedKeysAsync(cancellationToken);
+            ITaskRequestRepository requestRepository = scope.ServiceProvider.GetRequiredService<ITaskRequestRepository>();
+            List<string> keys = await requestRepository.GetUnfinishedKeysAsync(cancellationToken);
 
             foreach (string key in keys)
                 await _queue.EnqueueAsync(key, cancellationToken);

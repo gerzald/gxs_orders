@@ -13,18 +13,18 @@ namespace gxs_orders.Api.Application.Orders;
 
 public class OrderService : IOrderService
 {
-    private readonly IOrderRepository _orders;
+    private readonly IOrderRepository _orderRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IValidator<OrderRequest> _validator;
     private readonly IOrderStateResolver _stateResolver;
 
     public OrderService(
-        IOrderRepository orders,
+        IOrderRepository orderRepository,
         IUnitOfWork unitOfWork,
         IValidator<OrderRequest> validator,
         IOrderStateResolver stateResolver)
     {
-        _orders = orders;
+        _orderRepository = orderRepository;
         _unitOfWork = unitOfWork;
         _validator = validator;
         _stateResolver = stateResolver;
@@ -32,7 +32,7 @@ public class OrderService : IOrderService
 
     public async Task<Result<PagedResponse<OrderResponse>>> SearchAsync(OrderSearchRequest request, CancellationToken cancellationToken = default)
     {
-        (List<Order> orders, int totalCount) = await _orders.SearchAsync(
+        (List<Order> orders, int totalCount) = await _orderRepository.SearchAsync(
             request.CustomerId, request.Status, request.Page, request.Size, cancellationToken);
 
         List<OrderResponse> items = orders.Select(OrderResponse.From).ToList();
@@ -43,7 +43,7 @@ public class OrderService : IOrderService
 
     public async Task<Result<OrderResponse>> GetAsync(int id, CancellationToken cancellationToken = default)
     {
-        Order? order = await _orders.GetByIdAsync(id, cancellationToken);
+        Order? order = await _orderRepository.GetByIdAsync(id, cancellationToken);
         if (order is null)
             return Result.NotFound($"No se encontró la orden con id '{id}'.");
 
@@ -72,7 +72,7 @@ public class OrderService : IOrderService
                 .ToList()
         };
 
-        _orders.Add(order);
+        _orderRepository.Add(order);
         await _stateResolver.Resolve(OrderStatus.Recibida).EnterAsync(order, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Ok(OrderResponse.From(order));
@@ -80,7 +80,7 @@ public class OrderService : IOrderService
 
     public async Task<Result<OrderResponse>> UpdateAsync(int id, OrderRequest request, CancellationToken cancellationToken = default)
     {
-        Order? order = await _orders.GetByIdAsync(id, cancellationToken);
+        Order? order = await _orderRepository.GetByIdAsync(id, cancellationToken);
         if (order is null)
             return Result.NotFound($"No se encontró la orden con id '{id}'.");
 
@@ -120,7 +120,7 @@ public class OrderService : IOrderService
 
     public async Task<Result<OrderResponse>> ChangeStatusAsync(int id, ChangeOrderStatusRequest request, CancellationToken cancellationToken = default)
     {
-        Order? order = await _orders.GetByIdAsync(id, cancellationToken);
+        Order? order = await _orderRepository.GetByIdAsync(id, cancellationToken);
         if (order is null)
             return Result.NotFound($"No se encontró la orden con id '{id}'.");
 
@@ -135,11 +135,11 @@ public class OrderService : IOrderService
 
     public async Task<Result> DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
-        Order? order = await _orders.GetByIdAsync(id, cancellationToken);
+        Order? order = await _orderRepository.GetByIdAsync(id, cancellationToken);
         if (order is null)
             return Result.NotFound($"No se encontró la orden con id '{id}'.");
 
-        _orders.Remove(order);
+        _orderRepository.Remove(order);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Ok();
     }

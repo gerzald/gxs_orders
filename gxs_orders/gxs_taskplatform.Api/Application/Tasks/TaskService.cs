@@ -16,14 +16,14 @@ public class TaskService : ITaskService
     private const int MaxIdempotencyKeyLength = 200;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    private readonly ITaskRequestRepository _requests;
+    private readonly ITaskRequestRepository _requestRepository;
     private readonly ITaskPlatformClient _client;
     private readonly ITaskQueue _queue;
     private readonly IUnitOfWork _unitOfWork;
 
-    public TaskService(ITaskRequestRepository requests, ITaskPlatformClient client, ITaskQueue queue, IUnitOfWork unitOfWork)
+    public TaskService(ITaskRequestRepository requestRepository, ITaskPlatformClient client, ITaskQueue queue, IUnitOfWork unitOfWork)
     {
-        _requests = requests;
+        _requestRepository = requestRepository;
         _client = client;
         _queue = queue;
         _unitOfWork = unitOfWork;
@@ -74,7 +74,7 @@ public class TaskService : ITaskService
 
     public async Task<Result<TaskRequestResponse>> GetRequestAsync(string idempotencyKey, CancellationToken cancellationToken = default)
     {
-        TaskRequest? existing = await _requests.GetByKeyAsync(idempotencyKey, cancellationToken);
+        TaskRequest? existing = await _requestRepository.GetByKeyAsync(idempotencyKey, cancellationToken);
 
         if (existing is null)
             return Result.NotFound($"No existe una petición con la clave '{idempotencyKey}'.");
@@ -98,7 +98,7 @@ public class TaskService : ITaskService
 
         string requestHash = ComputeHash($"{operation}|{taskId}|{requestBody}");
 
-        TaskRequest? existing = await _requests.GetByKeyAsync(idempotencyKey, cancellationToken);
+        TaskRequest? existing = await _requestRepository.GetByKeyAsync(idempotencyKey, cancellationToken);
 
         if (existing is null)
         {
@@ -114,7 +114,7 @@ public class TaskService : ITaskService
                 CreatedBy = AuditUser.System
             };
 
-            bool added = await _requests.TryAddAsync(existing, cancellationToken);
+            bool added = await _requestRepository.TryAddAsync(existing, cancellationToken);
 
             if (!added)
                 return Result.Conflict("Ya existe una petición en curso con la misma clave de idempotencia.");

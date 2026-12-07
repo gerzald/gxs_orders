@@ -9,18 +9,18 @@ namespace gxs_orders.Api.Application.Orders.Webhooks;
 
 public class TaskPlatformWebhookService : ITaskPlatformWebhookService
 {
-    private readonly IOrderStatusTransactionRepository _transactions;
+    private readonly IOrderStatusTransactionRepository _transactionRepository;
     private readonly ITaskPlatformSynchronizer _synchronizer;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<TaskPlatformWebhookService> _logger;
 
     public TaskPlatformWebhookService(
-        IOrderStatusTransactionRepository transactions,
+        IOrderStatusTransactionRepository transactionRepository,
         ITaskPlatformSynchronizer synchronizer,
         IUnitOfWork unitOfWork,
         ILogger<TaskPlatformWebhookService> logger)
     {
-        _transactions = transactions;
+        _transactionRepository = transactionRepository;
         _synchronizer = synchronizer;
         _unitOfWork = unitOfWork;
         _logger = logger;
@@ -31,7 +31,7 @@ public class TaskPlatformWebhookService : ITaskPlatformWebhookService
         if (!Guid.TryParse(notification.IdempotencyKey, out Guid idempotencyKey))
             return Result.ValidationError("La clave de idempotencia no es válida.", nameof(notification.IdempotencyKey));
 
-        OrderStatusTransaction? transaction = await _transactions.GetByIdempotencyKeyAsync(idempotencyKey, cancellationToken);
+        OrderStatusTransaction? transaction = await _transactionRepository.GetByIdempotencyKeyAsync(idempotencyKey, cancellationToken);
         if (transaction is null || transaction.Order is null)
             return Result.NotFound($"No existe una transacción con la clave '{notification.IdempotencyKey}'.");
 
@@ -74,7 +74,7 @@ public class TaskPlatformWebhookService : ITaskPlatformWebhookService
 
     private async Task SendPendingAsync(Order order, CancellationToken cancellationToken)
     {
-        List<OrderStatusTransaction> pending = await _transactions.GetPendingByOrderAsync(order.Id, cancellationToken);
+        List<OrderStatusTransaction> pending = await _transactionRepository.GetPendingByOrderAsync(order.Id, cancellationToken);
 
         foreach (OrderStatusTransaction transaction in pending)
             await _synchronizer.SendAsync(order, transaction, cancellationToken);

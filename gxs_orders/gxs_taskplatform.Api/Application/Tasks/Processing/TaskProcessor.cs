@@ -13,18 +13,18 @@ public class TaskProcessor : ITaskProcessor
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    private readonly ITaskRequestRepository _requests;
+    private readonly ITaskRequestRepository _requestRepository;
     private readonly ITaskPlatformClient _client;
     private readonly IWebhookNotifier _notifier;
     private readonly IUnitOfWork _unitOfWork;
 
     public TaskProcessor(
-        ITaskRequestRepository requests,
+        ITaskRequestRepository requestRepository,
         ITaskPlatformClient client,
         IWebhookNotifier notifier,
         IUnitOfWork unitOfWork)
     {
-        _requests = requests;
+        _requestRepository = requestRepository;
         _client = client;
         _notifier = notifier;
         _unitOfWork = unitOfWork;
@@ -32,7 +32,7 @@ public class TaskProcessor : ITaskProcessor
 
     public async Task ProcessAsync(string idempotencyKey, CancellationToken cancellationToken = default)
     {
-        TaskRequest? request = await _requests.GetByKeyAsync(idempotencyKey, cancellationToken);
+        TaskRequest? request = await _requestRepository.GetByKeyAsync(idempotencyKey, cancellationToken);
         if (request is null)
             return;
 

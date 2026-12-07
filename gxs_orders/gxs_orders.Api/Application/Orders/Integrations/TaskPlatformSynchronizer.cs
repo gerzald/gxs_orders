@@ -10,15 +10,15 @@ public class TaskPlatformSynchronizer : ITaskPlatformSynchronizer
     private const string Platform = "Trello";
     private const string OrderLinkFormat = "https://miapp.orders.com/order/{0}";
 
-    private readonly ITaskPlatformListRepository _lists;
+    private readonly ITaskPlatformListRepository _taskPlatformListRepository;
     private readonly ITaskPlatformClient _client;
-    private readonly IOrderRepository _orders;
+    private readonly IOrderRepository _orderRepository;
 
-    public TaskPlatformSynchronizer(ITaskPlatformListRepository lists, ITaskPlatformClient client, IOrderRepository orders)
+    public TaskPlatformSynchronizer(ITaskPlatformListRepository taskPlatformListRepository, ITaskPlatformClient client, IOrderRepository orderRepository)
     {
-        _lists = lists;
+        _taskPlatformListRepository = taskPlatformListRepository;
         _client = client;
-        _orders = orders;
+        _orderRepository = orderRepository;
     }
 
     public async Task SendAsync(Order order, OrderStatusTransaction transaction, CancellationToken cancellationToken = default)
@@ -29,11 +29,11 @@ public class TaskPlatformSynchronizer : ITaskPlatformSynchronizer
 
         try
         {
-            string? listId = await _lists.GetExternalListIdAsync(Platform, transaction.Status, cancellationToken);
+            string? listId = await _taskPlatformListRepository.GetExternalListIdAsync(Platform, transaction.Status, cancellationToken);
             if (listId is null)
                 return;
 
-            Order detailedOrder = await _orders.GetByIdAsync(order.Id, cancellationToken) ?? order;
+            Order detailedOrder = await _orderRepository.GetByIdAsync(order.Id, cancellationToken) ?? order;
 
             TaskPlatformRequest request = new(
                 $"Orden {detailedOrder.Id} - {detailedOrder.Customer?.Name}",

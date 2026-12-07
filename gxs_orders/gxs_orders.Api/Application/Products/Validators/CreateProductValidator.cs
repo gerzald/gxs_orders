@@ -5,10 +5,10 @@ namespace gxs_orders.Api.Application.Products.Validators;
 
 public class CreateProductValidator : AbstractValidator<ProductRequest>
 {
-    public CreateProductValidator(IProductRepository products)
+    public CreateProductValidator(IProductRepository productRepository)
     {
         RuleFor(x => x.Sku)
-            .MustAsync(async (sku, ct) => !await products.SkuExistsAsync(sku, null, ct))
+            .MustAsync(async (sku, ct) => !await productRepository.SkuExistsAsync(sku, null, ct))
             .WithMessage("Ya existe un producto con este SKU.");
     }
 }
