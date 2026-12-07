@@ -10,7 +10,9 @@ public class OrderRepository(OrdersDbContext db) : IOrderRepository
     public async Task<Order?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return await db.Orders
+            .Include(o => o.Customer)
             .Include(o => o.OrderDetails)
+                .ThenInclude(d => d.Product)
             .FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
     }
 

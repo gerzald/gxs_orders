@@ -14,6 +14,7 @@ public class OrdersDbContext(DbContextOptions<OrdersDbContext> options) : DbCont
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderDetail> OrderDetails => Set<OrderDetail>();
     public DbSet<OrderAttachment> OrderAttachments => Set<OrderAttachment>();
+    public DbSet<OrderStatusTransaction> OrderStatusTransactions => Set<OrderStatusTransaction>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<TaskPlatformList> TaskPlatformLists => Set<TaskPlatformList>();
 
@@ -23,6 +24,7 @@ public class OrdersDbContext(DbContextOptions<OrdersDbContext> options) : DbCont
         modelBuilder.ApplyConfiguration(new OrderMapping());
         modelBuilder.ApplyConfiguration(new OrderDetailMapping());
         modelBuilder.ApplyConfiguration(new OrderAttachmentMapping());
+        modelBuilder.ApplyConfiguration(new OrderStatusTransactionMapping());
         modelBuilder.ApplyConfiguration(new ProductMapping());
         modelBuilder.ApplyConfiguration(new TShirtMapping());
         modelBuilder.ApplyConfiguration(new MugMapping());

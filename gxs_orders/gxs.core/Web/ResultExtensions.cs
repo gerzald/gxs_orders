@@ -30,6 +30,14 @@ public static class ResultExtensions
         return ToErrorResult(controller, result);
     }
 
+    public static ActionResult<T> ToAcceptedResult<T>(this ControllerBase controller, Result<T> result, string location)
+    {
+        if (result.IsSuccess)
+            return controller.Accepted(location, result.Value);
+
+        return ToErrorResult(controller, result);
+    }
+
     private static ObjectResult ToErrorResult(ControllerBase controller, IOperationResult result)
     {
         switch (result.Status)

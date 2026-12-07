@@ -6,6 +6,7 @@ using gxs_taskplatform.Api.Application.Common.Integrations.TaskPlatform;
 using gxs.core.Persistence;
 using gxs.core.Results;
 using gxs_taskplatform.Api.Application.Tasks.Dtos;
+using gxs_taskplatform.Api.Application.Tasks.Processing;
 using gxs_taskplatform.Api.Domain.Entities.Tasks;
 
 namespace gxs_taskplatform.Api.Application.Tasks;
@@ -15,42 +16,38 @@ public class TaskService : ITaskService
     private const int MaxIdempotencyKeyLength = 200;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    private readonly ITaskRequestRepository _requests;
+    private readonly ITaskRequestRepository _requestRepository;
     private readonly ITaskPlatformClient _client;
+    private readonly ITaskQueue _queue;
     private readonly IUnitOfWork _unitOfWork;
 
-    public TaskService(ITaskRequestRepository requests, ITaskPlatformClient client, IUnitOfWork unitOfWork)
+    public TaskService(ITaskRequestRepository requestRepository, ITaskPlatformClient client, ITaskQueue queue, IUnitOfWork unitOfWork)
     {
-        _requests = requests;
+        _requestRepository = requestRepository;
         _client = client;
+        _queue = queue;
         _unitOfWork = unitOfWork;
     }
 
-    public Task<Result<TaskResponse>> CreateAsync(string? idempotencyKey, CreateTaskRequest request, CancellationToken cancellationToken = default)
+    public Task<Result<TaskRequestResponse>> CreateAsync(string? idempotencyKey, CreateTaskRequest request, CancellationToken cancellationToken = default)
     {
-        TaskPlatformRequest platformRequest = new(request.Title, request.ListId, request.Description, request.DueDate);
-
-        return ExecuteAsync(
+        return AcceptAsync(
             idempotencyKey,
             TaskOperation.Create,
             null,
+            request.CallbackUrl,
             JsonSerializer.Serialize(request, JsonOptions),
-            ct => _client.CreateTaskAsync(platformRequest, ct),
-            StatusCodes.Status201Created,
             cancellationToken);
     }
 
-    public Task<Result<TaskResponse>> UpdateAsync(string? idempotencyKey, string taskId, UpdateTaskRequest request, CancellationToken cancellationToken = default)
+    public Task<Result<TaskRequestResponse>> UpdateAsync(string? idempotencyKey, string taskId, UpdateTaskRequest request, CancellationToken cancellationToken = default)
     {
-        TaskPlatformRequest platformRequest = new(request.Title, request.ListId, request.Description, request.DueDate);
-
-        return ExecuteAsync(
+        return AcceptAsync(
             idempotencyKey,
             TaskOperation.Update,
             taskId,
+            request.CallbackUrl,
             JsonSerializer.Serialize(request, JsonOptions),
-            ct => _client.UpdateTaskAsync(taskId, platformRequest, ct),
-            StatusCodes.Status200OK,
             cancellationToken);
     }
 
@@ -77,33 +74,20 @@ public class TaskService : ITaskService
 
     public async Task<Result<TaskRequestResponse>> GetRequestAsync(string idempotencyKey, CancellationToken cancellationToken = default)
     {
-        TaskRequest? existing = await _requests.GetByKeyAsync(idempotencyKey, cancellationToken);
+        TaskRequest? existing = await _requestRepository.GetByKeyAsync(idempotencyKey, cancellationToken);
 
         if (existing is null)
             return Result.NotFound($"No existe una petición con la clave '{idempotencyKey}'.");
 
-        TaskResponse? response = existing.ResponseBody is null
-            ? null
-            : JsonSerializer.Deserialize<TaskResponse>(existing.ResponseBody, JsonOptions);
-
-        return Result.Ok(new TaskRequestResponse(
-            existing.IdempotencyKey,
-            existing.Operation,
-            existing.Status,
-            existing.ResponseStatusCode,
-            response,
-            existing.Error,
-            existing.CreatedAt,
-            existing.UpdatedAt));
+        return Result.Ok(ToResponse(existing, false));
     }
 
-    private async Task<Result<TaskResponse>> ExecuteAsync(
+    private async Task<Result<TaskRequestResponse>> AcceptAsync(
         string? idempotencyKey,
         TaskOperation operation,
         string? taskId,
+        string callbackUrl,
         string requestBody,
-        Func<CancellationToken, Task<string>> callPlatform,
-        int successStatusCode,
         CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(idempotencyKey))
@@ -114,7 +98,7 @@ public class TaskService : ITaskService
 
         string requestHash = ComputeHash($"{operation}|{taskId}|{requestBody}");
 
-        TaskRequest? existing = await _requests.GetByKeyAsync(idempotencyKey, cancellationToken);
+        TaskRequest? existing = await _requestRepository.GetByKeyAsync(idempotencyKey, cancellationToken);
 
         if (existing is null)
         {
@@ -123,71 +107,59 @@ public class TaskService : ITaskService
                 IdempotencyKey = idempotencyKey,
                 Operation = operation,
                 TaskId = taskId,
+                CallbackUrl = callbackUrl,
                 RequestBody = requestBody,
                 RequestHash = requestHash,
                 Status = TaskRequestStatus.Pending,
                 CreatedBy = AuditUser.System
             };
 
-            bool added = await _requests.TryAddAsync(existing, cancellationToken);
+            bool added = await _requestRepository.TryAddAsync(existing, cancellationToken);
 
             if (!added)
                 return Result.Conflict("Ya existe una petición en curso con la misma clave de idempotencia.");
+
+            await _queue.EnqueueAsync(idempotencyKey, cancellationToken);
+            return Result.Ok(ToResponse(existing, false));
         }
-        else
+
+        if (existing.RequestHash != requestHash)
+            return Result.BusinessRuleViolation("La clave de idempotencia ya fue usada con una petición distinta.");
+
+        if (existing.Status == TaskRequestStatus.Failed)
         {
-            if (existing.RequestHash != requestHash)
-                return Result.BusinessRuleViolation("La clave de idempotencia ya fue usada con una petición distinta.");
-
-            if (existing.Status == TaskRequestStatus.Completed && existing.ResponseBody is not null)
-            {
-                TaskResponse stored = JsonSerializer.Deserialize<TaskResponse>(existing.ResponseBody, JsonOptions)!;
-                return Result.Ok(stored with { Replayed = true });
-            }
-
-            if (existing.Status == TaskRequestStatus.Pending)
-                return Result.Conflict("La petición original con esta clave de idempotencia sigue en curso.");
-
             existing.Status = TaskRequestStatus.Pending;
             existing.Error = null;
             existing.UpdatedAt = DateTime.UtcNow;
             existing.UpdatedBy = AuditUser.System;
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _queue.EnqueueAsync(idempotencyKey, cancellationToken);
+            return Result.Ok(ToResponse(existing, false));
         }
 
-        try
-        {
-            string externalTaskId = await callPlatform(cancellationToken);
+        if (existing.Status == TaskRequestStatus.Completed && existing.NotifiedAt is null)
+            await _queue.EnqueueAsync(idempotencyKey, cancellationToken);
 
-            existing.Status = TaskRequestStatus.Completed;
-            existing.ResponseStatusCode = successStatusCode;
-            existing.ResponseBody = JsonSerializer.Serialize(new TaskResponse(externalTaskId), JsonOptions);
-            existing.Error = null;
-            existing.UpdatedAt = DateTime.UtcNow;
-            existing.UpdatedBy = AuditUser.System;
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
-
-            return Result.Ok(new TaskResponse(externalTaskId));
-        }
-        catch (TaskPlatformException ex)
-        {
-            await MarkFailedAsync(existing, ex.Message);
-            return Result.ExternalError(ex.Message);
-        }
-        catch (OperationCanceledException)
-        {
-            await MarkFailedAsync(existing, "La petición fue cancelada.");
-            throw;
-        }
+        return Result.Ok(ToResponse(existing, true));
     }
 
-    private async Task MarkFailedAsync(TaskRequest taskRequest, string error)
+    private static TaskRequestResponse ToResponse(TaskRequest request, bool replayed)
     {
-        taskRequest.Status = TaskRequestStatus.Failed;
-        taskRequest.Error = error;
-        taskRequest.UpdatedAt = DateTime.UtcNow;
-        taskRequest.UpdatedBy = AuditUser.System;
-        await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+        TaskResponse? response = request.ResponseBody is null
+            ? null
+            : JsonSerializer.Deserialize<TaskResponse>(request.ResponseBody, JsonOptions);
+
+        return new TaskRequestResponse(
+            request.IdempotencyKey,
+            request.Operation,
+            request.Status,
+            request.ResponseStatusCode,
+            response,
+            request.Error,
+            request.CreatedAt,
+            request.UpdatedAt,
+            request.NotifiedAt,
+            replayed);
     }
 
     private static string ComputeHash(string value)

@@ -1,6 +1,8 @@
+using gxs_orders.Api.Application.Orders.Events;
 using gxs_orders.Api.Application.Orders.States;
 using gxs_orders.Api.Domain.Common;
 using gxs_orders.Api.Domain.Entities.Orders;
+using Moq;
 
 namespace gxs_orders.Tests.Application.Orders.States;
 
@@ -17,16 +19,7 @@ public class OrderStateResolverTests
     public void Resolve_RegisteredStatus_ReturnsMatchingState(OrderStatus status)
     {
         // Arrange
-        OrderStateResolver resolver = new(new List<IOrderState>
-        {
-            new RecibidaState(),
-            new EnRevisionState(),
-            new AprobadaState(),
-            new EnProduccionState(),
-            new EnviadaState(),
-            new EntregadaState(),
-            new RechazadaState()
-        });
+        OrderStateResolver resolver = OrderStateTestFactory.CreateResolver();
 
         // Act
         IOrderState state = resolver.Resolve(status);
@@ -39,7 +32,8 @@ public class OrderStateResolverTests
     public void Resolve_UnregisteredStatus_ThrowsDomainException()
     {
         // Arrange
-        OrderStateResolver resolver = new(new List<IOrderState> { new RecibidaState() });
+        IOrderStatusPublisher publisher = Mock.Of<IOrderStatusPublisher>();
+        OrderStateResolver resolver = new(new List<IOrderState> { new RecibidaState(publisher) });
 
         // Act
         Action act = () => resolver.Resolve(OrderStatus.Aprobada);

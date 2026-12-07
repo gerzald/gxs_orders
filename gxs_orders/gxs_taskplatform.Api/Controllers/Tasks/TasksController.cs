@@ -21,26 +21,26 @@ public class TasksController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<TaskResponse>> Create(
+    public async Task<ActionResult<TaskRequestResponse>> Create(
         [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey,
         CreateTaskRequest request,
         CancellationToken cancellationToken)
     {
-        Result<TaskResponse> result = await _tasks.CreateAsync(idempotencyKey, request, cancellationToken);
+        Result<TaskRequestResponse> result = await _tasks.CreateAsync(idempotencyKey, request, cancellationToken);
         AddReplayedHeader(result.Value);
-        return this.ToCreatedResult(result);
+        return this.ToAcceptedResult(result, $"api/tasks/requests/{idempotencyKey}");
     }
 
     [HttpPut("{taskId}")]
-    public async Task<ActionResult<TaskResponse>> Update(
+    public async Task<ActionResult<TaskRequestResponse>> Update(
         string taskId,
         [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey,
         UpdateTaskRequest request,
         CancellationToken cancellationToken)
     {
-        Result<TaskResponse> result = await _tasks.UpdateAsync(idempotencyKey, taskId, request, cancellationToken);
+        Result<TaskRequestResponse> result = await _tasks.UpdateAsync(idempotencyKey, taskId, request, cancellationToken);
         AddReplayedHeader(result.Value);
-        return this.ToActionResult(result);
+        return this.ToAcceptedResult(result, $"api/tasks/requests/{idempotencyKey}");
     }
 
     [HttpGet("boards/{boardId}/lists")]
@@ -55,7 +55,7 @@ public class TasksController : ControllerBase
         return this.ToActionResult(await _tasks.GetRequestAsync(idempotencyKey, cancellationToken));
     }
 
-    private void AddReplayedHeader(TaskResponse? response)
+    private void AddReplayedHeader(TaskRequestResponse? response)
     {
         if (response is { Replayed: true })
             Response.Headers[ReplayedHeader] = "true";

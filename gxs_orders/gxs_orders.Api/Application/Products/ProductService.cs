@@ -12,18 +12,18 @@ namespace gxs_orders.Api.Application.Products;
 
 public class ProductService : IProductService
 {
-    private readonly IProductRepository _products;
+    private readonly IProductRepository _productRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IProductFactoryResolver _factories;
     private readonly IValidator<ProductRequest> _createValidator;
 
     public ProductService(
-        IProductRepository products,
+        IProductRepository productRepository,
         IUnitOfWork unitOfWork,
         IProductFactoryResolver factories,
         IValidator<ProductRequest> createValidator)
     {
-        _products = products;
+        _productRepository = productRepository;
         _unitOfWork = unitOfWork;
         _factories = factories;
         _createValidator = createValidator;
@@ -31,7 +31,7 @@ public class ProductService : IProductService
 
     public async Task<Result<IReadOnlyList<ProductResponse>>> ListAsync(CancellationToken cancellationToken = default)
     {
-        IReadOnlyList<Product> list = await _products.ListAsync(cancellationToken);
+        IReadOnlyList<Product> list = await _productRepository.ListAsync(cancellationToken);
         IReadOnlyList<ProductResponse> responses = list.Select(ProductResponse.From).ToList();
         return Result.Ok(responses);
     }
@@ -54,7 +54,7 @@ public class ProductService : IProductService
         Product product = _factories.Resolve(request).Create(request);
         product.CreatedBy = AuditUser.System;
 
-        _products.Add(product);
+        _productRepository.Add(product);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Ok(ProductResponse.From(product));
     }
@@ -69,7 +69,7 @@ public class ProductService : IProductService
         if (!factory.Supports(product))
             return Result.BusinessRuleViolation("El tipo de producto no se puede cambiar.");
 
-        if (await _products.SkuExistsAsync(request.Sku, id, cancellationToken))
+        if (await _productRepository.SkuExistsAsync(request.Sku, id, cancellationToken))
             return Result.ValidationError("Ya existe un producto con este SKU.", nameof(request.Sku));
 
         factory.Update(product, request);
@@ -86,14 +86,14 @@ public class ProductService : IProductService
         if (product is null)
             return Result.NotFound($"No se encontró el producto con id '{id}'.");
 
-        if (await _products.IsUsedInOrdersAsync(id, cancellationToken))
+        if (await _productRepository.IsUsedInOrdersAsync(id, cancellationToken))
             return Result.BusinessRuleViolation("No se puede eliminar un producto que está en órdenes.");
 
-        _products.Remove(product);
+        _productRepository.Remove(product);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Ok();
     }
 
     private Task<Product?> GetProduct(int id, CancellationToken cancellationToken)
-        => _products.GetByIdAsync(id, cancellationToken);
+        => _productRepository.GetByIdAsync(id, cancellationToken);
 }

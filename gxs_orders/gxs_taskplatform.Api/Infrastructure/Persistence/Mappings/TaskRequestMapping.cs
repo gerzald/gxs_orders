@@ -14,6 +14,7 @@ public class TaskRequestMapping : IEntityTypeConfiguration<TaskRequest>
         builder.Property(r => r.IdempotencyKey).IsRequired().HasMaxLength(200);
         builder.Property(r => r.Operation).IsRequired().HasConversion<string>().HasMaxLength(20);
         builder.Property(r => r.TaskId).HasMaxLength(100);
+        builder.Property(r => r.CallbackUrl).IsRequired().HasMaxLength(2048);
         builder.Property(r => r.RequestBody).IsRequired();
         builder.Property(r => r.RequestHash).IsRequired().HasMaxLength(64);
         builder.Property(r => r.Status).IsRequired().HasConversion<string>().HasMaxLength(20);

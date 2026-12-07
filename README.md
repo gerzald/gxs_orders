@@ -34,6 +34,9 @@ https://localhost:7235/openapi/v1.json
 
 > En los endpoints de productos, el body debe incluir el discriminador `productType` (`TShirt`, `Mug` o `Poster`).
 
+## Gestion de secretos
+Se utiliza la extensión de VS Code llamada .NET Core User Secrets para la gestión de secretos y evitar cualquier incidente de seguridad filtrando datos sensibles.
+
 ## Reto 1
 
 ### Patrones de diseño
@@ -156,3 +159,48 @@ https://localhost:7235/openapi/v1.json
    ```
 
 ## Reto 2
+
+### TaskPlatform API
+Se implementa este servicio para realizar la integración Trello. Diseñada y abstraída para que pueda funcionar con cualquier otra plataforma de gestión de tareas.
+
+- Interface: `ITaskPlatformClient`
+- Implementación: `TrelloTaskPlatformClient`
+
+### Patrones de diseño
+1. Observer: se usa para estar pendiente de los cambios de estado de las ordenes, y al existir un evento de estos, se publica el evento y el observer interesado se activa y ejecuta alguna accion, en este caso, la integración con el api de integracion con Trello.
+
+   **Ejemplo:** el estado de la orden actúa como *sujeto*: al cambiar de estado, `OrderState.MoveToAsync` (`Application/Orders/States/OrderState.cs`, líneas 34-39) publica el evento sin conocer quién lo escucha:
+
+   ```csharp
+   order.Status = target;
+   await _publisher.PublishAsync(new OrderStatusChanged(order, target), cancellationToken);
+   ```
+
+   El **publisher** (`Application/Orders/Events/OrderStatusPublisher.cs`) recibe por DI todos los observers registrados y los notifica en orden:
+
+   ```csharp
+   public OrderStatusPublisher(IEnumerable<IOrderStatusObserver> observers)
+   {
+       _observers = observers;
+   }
+
+   public async Task PublishAsync(OrderStatusChanged statusChanged, CancellationToken cancellationToken = default)
+   {
+       foreach (IOrderStatusObserver observer in _observers)
+           await observer.OnStatusChangedAsync(statusChanged, cancellationToken);
+   }
+   ```
+
+   El **observer** concreto (`Application/Orders/Observers/TaskPlatformOrderStatusObserver.cs`) reacciona al evento y sincroniza la tarea con la plataforma (Trello):
+
+   ```csharp
+   public async Task OnStatusChangedAsync(OrderStatusChanged statusChanged, CancellationToken cancellationToken = default)
+   {
+       Order order = statusChanged.Order;
+       // ... registra la OrderStatusTransaction y persiste ...
+       if (order.TaskId is null)
+           order.TaskId = await _client.CreateTaskAsync(request, key, cancellationToken);
+       else
+           await _client.UpdateTaskAsync(order.TaskId, request, key, cancellationToken);
+   }
+   ```
