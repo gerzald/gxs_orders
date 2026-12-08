@@ -1,10 +1,12 @@
 using gxs_orders.Api.Application.Products;
 using gxs_orders.Api.Application.Products.Dtos;
 using gxs.core.Web;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace gxs_orders.Api.Controllers.Products;
 
+[Authorize]
 [ApiController]
 [Route("api/products")]
 public class ProductsController : ControllerBase

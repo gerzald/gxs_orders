@@ -2,12 +2,15 @@
 
 ### List products
 GET {{gxs_orders.Api_HostAddress}}/api/products
+Authorization: Bearer dummy-token
 
 ### Get product
 GET {{gxs_orders.Api_HostAddress}}/api/products/1
+Authorization: Bearer dummy-token
 
 ### Create TShirt
 POST {{gxs_orders.Api_HostAddress}}/api/products
+Authorization: Bearer dummy-token
 Content-Type: application/json
 
 {
@@ -21,6 +24,7 @@ Content-Type: application/json
 
 ### Create Mug
 POST {{gxs_orders.Api_HostAddress}}/api/products
+Authorization: Bearer dummy-token
 Content-Type: application/json
 
 {
@@ -34,6 +38,7 @@ Content-Type: application/json
 
 ### Create Poster
 POST {{gxs_orders.Api_HostAddress}}/api/products
+Authorization: Bearer dummy-token
 Content-Type: application/json
 
 {
@@ -48,6 +53,7 @@ Content-Type: application/json
 
 ### Update product (type cannot change)
 PUT {{gxs_orders.Api_HostAddress}}/api/products/1
+Authorization: Bearer dummy-token
 Content-Type: application/json
 
 {
@@ -61,3 +67,4 @@ Content-Type: application/json
 
 ### Delete product
 DELETE {{gxs_orders.Api_HostAddress}}/api/products/1
+Authorization: Bearer dummy-token
