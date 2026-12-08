@@ -41,7 +41,7 @@ public sealed class SimulatedBearerAuthenticationHandler : AuthenticationHandler
         return Task.FromResult(AuthenticateResult.Success(ticket));
     }
 
-    protected override async Task HandleChallengeAsync1(AuthenticationProperties properties)
+    protected override async Task HandleChallengeAsync(AuthenticationProperties properties)
     {
         Response.StatusCode = StatusCodes.Status401Unauthorized;
         Response.Headers.WWWAuthenticate = SchemeName;

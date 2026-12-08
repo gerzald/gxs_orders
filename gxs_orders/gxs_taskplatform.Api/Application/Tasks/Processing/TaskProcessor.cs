@@ -11,6 +11,8 @@ namespace gxs_taskplatform.Api.Application.Tasks.Processing;
 
 public class TaskProcessor : ITaskProcessor
 {
+    private const string ChecklistName = "Productos";
+
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     private readonly ITaskRequestRepository _requestRepository;
@@ -81,13 +83,30 @@ public class TaskProcessor : ITaskProcessor
         if (request.Operation == TaskOperation.Create)
         {
             CreateTaskRequest create = JsonSerializer.Deserialize<CreateTaskRequest>(request.RequestBody, JsonOptions)!;
-            TaskPlatformRequest createRequest = new(create.Title, create.ListId, create.Description, create.DueDate);
-            return await _client.CreateTaskAsync(createRequest, cancellationToken);
+            string taskId = request.TaskId ?? await CreateCardAsync(request, create, cancellationToken);
+
+            if (create.ChecklistItems is { Count: > 0 })
+                await _client.AddChecklistAsync(taskId, ChecklistName, create.ChecklistItems, cancellationToken);
+
+            return taskId;
         }
 
         UpdateTaskRequest update = JsonSerializer.Deserialize<UpdateTaskRequest>(request.RequestBody, JsonOptions)!;
         TaskPlatformRequest updateRequest = new(update.Title, update.ListId, update.Description, update.DueDate);
         return await _client.UpdateTaskAsync(request.TaskId!, updateRequest, cancellationToken);
+    }
+
+    private async Task<string> CreateCardAsync(TaskRequest request, CreateTaskRequest create, CancellationToken cancellationToken)
+    {
+        TaskPlatformRequest createRequest = new(create.Title, create.ListId, create.Description, create.DueDate);
+        string taskId = await _client.CreateTaskAsync(createRequest, cancellationToken);
+
+        // Se persiste el id antes del checklist para que un reintento no duplique la tarjeta.
+        request.TaskId = taskId;
+        Touch(request);
+        await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+
+        return taskId;
     }
 
     private async Task NotifyAsync(TaskRequest request, CancellationToken cancellationToken)

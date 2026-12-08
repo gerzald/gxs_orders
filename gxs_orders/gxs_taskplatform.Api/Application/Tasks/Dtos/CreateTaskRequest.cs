@@ -7,4 +7,5 @@ public sealed record CreateTaskRequest(
     [Required, MaxLength(100)] string ListId,
     [Required, Url, MaxLength(2048)] string CallbackUrl,
     [MaxLength(16384)] string? Description = null,
-    DateTime? DueDate = null);
+    DateTime? DueDate = null,
+    [MaxLength(100)] IReadOnlyList<string>? ChecklistItems = null);

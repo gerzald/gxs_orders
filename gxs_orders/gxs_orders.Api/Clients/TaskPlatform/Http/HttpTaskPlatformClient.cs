@@ -8,7 +8,7 @@ public class HttpTaskPlatformClient : ITaskPlatformClient
 {
     private const string IdempotencyKeyHeader = "Idempotency-Key";
 
-    private sealed record TaskPlatformPayload(string Title, string? ListId, string CallbackUrl, string? Description, DateTime? DueDate);
+    private sealed record TaskPlatformPayload(string Title, string? ListId, string CallbackUrl, string? Description, DateTime? DueDate, IReadOnlyList<string>? ChecklistItems);
 
     private readonly HttpClient _httpClient;
     private readonly TaskPlatformOptions _options;
@@ -31,7 +31,7 @@ public class HttpTaskPlatformClient : ITaskPlatformClient
 
     private async Task SendAsync(HttpMethod method, string path, TaskPlatformRequest request, string idempotencyKey, CancellationToken cancellationToken)
     {
-        TaskPlatformPayload body = new(request.Title, request.ListId, _options.CallbackUrl, request.Description, request.DueDate);
+        TaskPlatformPayload body = new(request.Title, request.ListId, _options.CallbackUrl, request.Description, request.DueDate, request.ChecklistItems);
 
         try
         {
