@@ -1,4 +1,5 @@
 using FluentValidation;
+using gxs.core.Logging;
 using gxs_orders.Api.Application.Orders;
 using gxs_orders.Api.Application.Orders.Events;
 using gxs_orders.Api.Application.Orders.Integrations;
@@ -25,6 +26,8 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IProductService, ProductService>();
         services.AddScoped<IOrderStatusPublisher, OrderStatusPublisher>();
         services.AddScoped<IOrderStatusObserver, TaskPlatformOrderStatusObserver>();
+        services.AddScoped<IOrderStatusObserver, LoggingOrderStatusObserver>();
+        services.AddSingleton<IStatusChangeLogger, ConsoleStatusChangeLogger>();
         services.AddScoped<ITaskPlatformSynchronizer, TaskPlatformSynchronizer>();
         services.AddScoped<ITaskPlatformWebhookService, TaskPlatformWebhookService>();
         services.AddScoped<TaskPlatformSignatureFilter>();
