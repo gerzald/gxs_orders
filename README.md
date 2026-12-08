@@ -5,12 +5,13 @@
 - Base de datos: SQL Server
 - ORM: Entity Framework
 - Test: XUnit, Moq
+- Colas: RabbitMq
 
 ## Git
 - Branches: dev, main
 - dev: rama de desarrollo
 - main: rama de 'produccion'
-- Flujo: push: dev - merge: main
+- Flujo: push: dev -> PR: main
 
 ## Arquitectura
 - N Capas: para facilitar la separacion de responsabilidades (acceso a datos, logica de negocio, y presentacion) de toda la aplicación, permitir un facil escalamiento, y facil mantenibilidad, y testeo de los servicios de aplicacion y negocio.
@@ -20,8 +21,15 @@
 
 La API expone su especificación OpenAPI en:
 
+
+#### API de Ordenes
 ```
 https://localhost:7235/openapi/v1.json
+```
+
+#### API de Ordenes
+```
+https://localhost:7030/openapi/v1.json
 ```
 
 ### Importar en Postman
@@ -204,3 +212,8 @@ Se implementa este servicio para realizar la integración Trello. Diseñada y ab
            await _client.UpdateTaskAsync(order.TaskId, request, key, cancellationToken);
    }
    ```
+
+### Decisiones tomadas
+1. Webhook: se impelmenta para la comunicación asincrona entre el API de ordenes y la creada para el servicio de integración con Trello. Se adaptó un controller en Ordenes para aplicar este protocolo y que el servicio de integración pueda comunicar la respuesta a ese endpoint, especificado en cada petición.
+2. Idempotencia: se aplica la idempotencia para evitar la duplicación de transacciones. Si el servicio de integración no ha procesado esa referencia, lo procesa. De lo contrario, solo devuelve la respuesta que comunicó anteriormente.
+3. Para procesar las peticiones, se aplicó RabbitMq para el procesamiento en cola, el servicio de integración recibe la petición, la registra e indica al solicitante que recibió la solicitud. Después, al procesar mediante la cola, notifica el remitente sobre el estado de manera asincronica.
