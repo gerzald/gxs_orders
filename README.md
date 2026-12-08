@@ -42,6 +42,28 @@ https://localhost:7030/openapi/v1.json
 
 > En los endpoints de productos, el body debe incluir el discriminador `productType` (`TShirt`, `Mug` o `Poster`).
 
+## Instrucciones
+### Como correr test
+1. Posicionarse sobre la raiz del proyecto
+2. Ejecutar el comando:
+   ```
+   dotnet test gxs_orders/gxs_orders.sln
+   ```
+
+### Como ejecute el docker compose
+1. Posicionarse sobre la raiz del proyecto
+2. Definir las variables de entorno (en el CLI o en un archivo `.env` junto al `docker-compose.yml`):
+   - `MSSQL_SA_PASSWORD`
+   - `TASKPLATFORM_WEBHOOK_SECRET`
+   - `RABBITMQ_USER`
+   - `RABBITMQ_PASSWORD`
+   - `TRELLO_API_KEY`
+   - `TRELLO_TOKEN`
+3. Ejecute el comando
+   ```
+   docker compose -f gxs_orders/docker-compose.yml up --build
+   ```
+
 ## Gestion de secretos
 Se utiliza la extensión de VS Code llamada .NET Core User Secrets para la gestión de secretos y evitar cualquier incidente de seguridad filtrando datos sensibles.
 
@@ -217,3 +239,19 @@ Se implementa este servicio para realizar la integración Trello. Diseñada y ab
 1. Webhook: se impelmenta para la comunicación asincrona entre el API de ordenes y la creada para el servicio de integración con Trello. Se adaptó un controller en Ordenes para aplicar este protocolo y que el servicio de integración pueda comunicar la respuesta a ese endpoint, especificado en cada petición.
 2. Idempotencia: se aplica la idempotencia para evitar la duplicación de transacciones. Si el servicio de integración no ha procesado esa referencia, lo procesa. De lo contrario, solo devuelve la respuesta que comunicó anteriormente.
 3. Para procesar las peticiones, se aplicó RabbitMq para el procesamiento en cola, el servicio de integración recibe la petición, la registra e indica al solicitante que recibió la solicitud. Después, al procesar mediante la cola, notifica el remitente sobre el estado de manera asincronica.
+
+
+### Principios SOLID aplicados:
+1. Single Responsibility Principle
+    - Repositories
+    - Observers
+    - Factory
+
+2. Open/Closed Principle
+    - Observers: para agregar o quitar no se requiere modificar muchas piezas de codigo.
+    - Factory: un factory para la creacion de una entidad de producto especifica
+    - State: manejar un nuevo estado no requiere modificar muchas piezas de codigo
+
+5. Dependency Inversion Principle
+    - `ITaskPlatformClient`: si se quiere cambiar a futuro la plataforma, solo se crea esa implementacion y se inyecta.
+    - `ITaskQueue`: se puede sustituir por otro sistema de gestion de colas.
