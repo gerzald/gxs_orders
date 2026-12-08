@@ -51,6 +51,40 @@ public class TrelloTaskPlatformClient : ITaskPlatformClient
         }
     }
 
+    public async Task AddChecklistAsync(string taskId, string name, IReadOnlyList<string> items, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(taskId))
+            throw new ArgumentException("El Id de la tarea es requerido.", nameof(taskId));
+
+        try
+        {
+            Dictionary<string, string?> checklistQuery = new() { ["idCard"] = taskId, ["name"] = name };
+
+            using HttpResponseMessage checklistResponse = await _httpClient.PostAsync(
+                BuildUrl("checklists", checklistQuery), null, cancellationToken);
+            await EnsureSuccessAsync(checklistResponse, cancellationToken);
+
+            TrelloChecklistResponse? checklist = await checklistResponse.Content
+                .ReadFromJsonAsync<TrelloChecklistResponse>(cancellationToken);
+
+            if (checklist is null || string.IsNullOrEmpty(checklist.Id))
+                throw new TaskPlatformException("Trello no devolvió el Id del checklist.", checklistResponse.StatusCode);
+
+            foreach (string item in items)
+            {
+                Dictionary<string, string?> itemQuery = new() { ["name"] = item };
+
+                using HttpResponseMessage itemResponse = await _httpClient.PostAsync(
+                    BuildUrl($"checklists/{Uri.EscapeDataString(checklist.Id)}/checkItems", itemQuery), null, cancellationToken);
+                await EnsureSuccessAsync(itemResponse, cancellationToken);
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new TaskPlatformException("No fue posible comunicarse con Trello.", ex.StatusCode, ex);
+        }
+    }
+
     public async Task<IReadOnlyList<TaskPlatformList>> GetListsAsync(string boardId, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(boardId))
@@ -109,14 +143,19 @@ public class TrelloTaskPlatformClient : ITaskPlatformClient
         return $"{path}?{queryString}";
     }
 
+    private static async Task EnsureSuccessAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        if (response.IsSuccessStatusCode)
+            return;
+
+        string body = await response.Content.ReadAsStringAsync(cancellationToken);
+        throw new TaskPlatformException(
+            $"Trello respondió {(int)response.StatusCode}: {body}", response.StatusCode);
+    }
+
     private static async Task<string> ReadCardIdAsync(HttpResponseMessage response, CancellationToken cancellationToken)
     {
-        if (!response.IsSuccessStatusCode)
-        {
-            string body = await response.Content.ReadAsStringAsync(cancellationToken);
-            throw new TaskPlatformException(
-                $"Trello respondió {(int)response.StatusCode}: {body}", response.StatusCode);
-        }
+        await EnsureSuccessAsync(response, cancellationToken);
 
         TrelloCardResponse? card = await response.Content.ReadFromJsonAsync<TrelloCardResponse>(cancellationToken);
 

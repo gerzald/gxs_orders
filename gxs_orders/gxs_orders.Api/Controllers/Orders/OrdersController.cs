@@ -4,10 +4,12 @@ using gxs_orders.Api.Application.Orders;
 using gxs_orders.Api.Application.Orders.Dtos;
 using gxs.core.Web;
 using gxs_orders.Api.Domain.Entities.Orders;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace gxs_orders.Api.Controllers.Orders;
 
+[Authorize]
 [ApiController]
 [Route("api/ordenes")]
 public class OrdersController : ControllerBase

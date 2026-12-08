@@ -1,3 +1,4 @@
+using gxs.core.Web;
 using gxs_orders.Api.DependencyInjection;
 using gxs_orders.Api.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +11,8 @@ builder.Services
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+builder.Services.AddSimulatedBearerAuthentication();
 
 builder.Services
     .AddApplication()
@@ -31,6 +34,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

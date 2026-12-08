@@ -38,7 +38,8 @@ public class TaskPlatformSynchronizer : ITaskPlatformSynchronizer
             TaskPlatformRequest request = new(
                 $"Orden {detailedOrder.Id} - {detailedOrder.Customer?.Name}",
                 listId,
-                BuildDescription(detailedOrder));
+                BuildDescription(detailedOrder),
+                ChecklistItems: hasTask ? null : BuildChecklistItems(detailedOrder));
             string key = transaction.IdempotencyKey.ToString();
 
             if (hasTask)
@@ -58,22 +59,21 @@ public class TaskPlatformSynchronizer : ITaskPlatformSynchronizer
         if (!string.IsNullOrWhiteSpace(order.Description))
             sections.Add(order.Description);
 
-        if (order.OrderDetails.Count > 0)
-        {
-            List<string> lines = new() { "Detalle:" };
-            foreach (OrderDetail detail in order.OrderDetails)
-            {
-                lines.Add(string.Empty);
-                lines.Add($"Producto: {detail.Product?.Name}");
-                lines.Add($"Cantidad: {detail.Quantity}");
-                lines.Add($"Especificaciones: {DescribeSpecifications(detail.Product)}");
-            }
-            sections.Add(string.Join(Environment.NewLine, lines));
-        }
-
         sections.Add($"Ver detalles en: {string.Format(OrderLinkFormat, order.Id)}");
 
         return string.Join(Environment.NewLine + Environment.NewLine, sections);
+    }
+
+    private static List<string> BuildChecklistItems(Order order)
+    {
+        return order.OrderDetails
+            .Select(detail =>
+            {
+                string specs = DescribeSpecifications(detail.Product);
+                string item = $"{detail.Quantity} x {detail.Product?.Name}";
+                return specs == "N/A" ? item : $"{item} ({specs})";
+            })
+            .ToList();
     }
 
     private static string DescribeSpecifications(Product? product)
