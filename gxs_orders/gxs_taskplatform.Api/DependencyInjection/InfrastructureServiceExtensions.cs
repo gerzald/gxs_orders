@@ -1,4 +1,5 @@
 using gxs.core.Persistence;
+using gxs.core.Web;
 using gxs_taskplatform.Api.Application.Tasks;
 using gxs_taskplatform.Api.Infrastructure.Persistence;
 using gxs_taskplatform.Api.Infrastructure.Repositories.Tasks;
@@ -16,6 +17,9 @@ public static class InfrastructureServiceExtensions
                 sqlOptions => sqlOptions.EnableRetryOnFailure()));
 
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<TaskPlatformDbContext>());
+
+        services.AddHealthChecks()
+            .AddDbContextCheck<TaskPlatformDbContext>("taskplatform-db", tags: [HealthCheckExtensions.ReadyTag]);
 
         services.AddScoped<ITaskRequestRepository, TaskRequestRepository>();
 

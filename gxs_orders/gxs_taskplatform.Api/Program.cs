@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using gxs.core.Web;
 using gxs_taskplatform.Api.DependencyInjection;
 using gxs_taskplatform.Api.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -35,5 +36,6 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapDefaultHealthChecks();
 
 app.Run();

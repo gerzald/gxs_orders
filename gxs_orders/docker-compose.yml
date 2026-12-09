@@ -53,6 +53,15 @@ services:
       retries: 10
       start_period: 20s
 
+  aspire-dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:9.0
+    container_name: gxs_aspire_dashboard
+    environment:
+      DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
+    ports:
+      - "18888:18888" # UI
+      - "4317:18889"  # OTLP gRPC (para correr la API desde el host)
+
   api:
     build:
       context: .
@@ -61,8 +70,12 @@ services:
     depends_on:
       sqlserver:
         condition: service_healthy
+      aspire-dashboard:
+        condition: service_started
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
+      OTEL_SERVICE_NAME: gxs-orders-api
       ConnectionStrings__OrdersDb: Server=sqlserver,1433;Database=gxs_orders;User Id=sa;Password=${MSSQL_SA_PASSWORD:?define MSSQL_SA_PASSWORD};TrustServerCertificate=True;
       TaskPlatform__BaseUrl: http://taskplatform:8080/
       TaskPlatform__CallbackUrl: http://api:8080/api/webhooks/taskplatform

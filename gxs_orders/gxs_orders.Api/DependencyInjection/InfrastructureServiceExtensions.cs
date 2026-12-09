@@ -1,5 +1,6 @@
 using gxs_orders.Api.Application.Common.Integrations.TaskPlatform;
 using gxs.core.Persistence;
+using gxs.core.Web;
 using gxs_orders.Api.Application.Customers;
 using gxs_orders.Api.Application.Orders;
 using gxs_orders.Api.Application.Products;
@@ -20,6 +21,9 @@ public static class InfrastructureServiceExtensions
             options.UseSqlServer(configuration.GetConnectionString("OrdersDb")));
 
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<OrdersDbContext>());
+
+        services.AddHealthChecks()
+            .AddDbContextCheck<OrdersDbContext>("orders-db", tags: [HealthCheckExtensions.ReadyTag]);
 
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IOrderRepository, OrderRepository>();
