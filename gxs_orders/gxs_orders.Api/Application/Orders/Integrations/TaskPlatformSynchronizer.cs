@@ -13,12 +13,14 @@ public class TaskPlatformSynchronizer : ITaskPlatformSynchronizer
     private readonly ITaskPlatformListRepository _taskPlatformListRepository;
     private readonly ITaskPlatformClient _client;
     private readonly IOrderRepository _orderRepository;
+    private readonly ILogger<TaskPlatformSynchronizer> _logger;
 
-    public TaskPlatformSynchronizer(ITaskPlatformListRepository taskPlatformListRepository, ITaskPlatformClient client, IOrderRepository orderRepository)
+    public TaskPlatformSynchronizer(ITaskPlatformListRepository taskPlatformListRepository, ITaskPlatformClient client, IOrderRepository orderRepository, ILogger<TaskPlatformSynchronizer> logger)
     {
         _taskPlatformListRepository = taskPlatformListRepository;
         _client = client;
         _orderRepository = orderRepository;
+        _logger = logger;
     }
 
     public async Task SendAsync(Order order, OrderStatusTransaction transaction, CancellationToken cancellationToken = default)
@@ -47,8 +49,11 @@ public class TaskPlatformSynchronizer : ITaskPlatformSynchronizer
             else
                 await _client.CreateTaskAsync(request, key, cancellationToken);
         }
-        catch (TaskPlatformException)
+        catch (TaskPlatformException ex)
         {
+            _logger.LogWarning(ex,
+                "No se pudo sincronizar la orden {OrderId} con la plataforma de tareas (estado {Status}, HTTP {StatusCode}, clave {IdempotencyKey}).",
+                order.Id, transaction.Status, (int?)ex.StatusCode, transaction.IdempotencyKey);
         }
     }
 
