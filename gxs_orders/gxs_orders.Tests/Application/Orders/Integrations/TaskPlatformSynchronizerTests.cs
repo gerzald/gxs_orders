@@ -4,6 +4,7 @@ using gxs_orders.Api.Application.Orders.Integrations;
 using gxs_orders.Api.Domain.Entities.Customers;
 using gxs_orders.Api.Domain.Entities.Orders;
 using gxs_orders.Api.Domain.Entities.Products;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
 namespace gxs_orders.Tests.Application.Orders.Integrations;
@@ -42,7 +43,7 @@ public class TaskPlatformSynchronizerTests
 
         Mock<ITaskPlatformClient> client = new();
 
-        return (new TaskPlatformSynchronizer(lists.Object, client.Object, orders.Object), client);
+        return (new TaskPlatformSynchronizer(lists.Object, client.Object, orders.Object, NullLogger<TaskPlatformSynchronizer>.Instance), client);
     }
 
     [Fact]

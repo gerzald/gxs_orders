@@ -19,11 +19,13 @@ public static class ClientServiceExtensions
             return services;
         }
 
-        services.AddHttpClient<ITaskPlatformClient, HttpTaskPlatformClient>((sp, httpClient) =>
-        {
-            string baseUrl = section[nameof(TaskPlatformOptions.BaseUrl)] ?? string.Empty;
-            httpClient.BaseAddress = new Uri(baseUrl);
-        });
+        TaskPlatformOptions options = section.Get<TaskPlatformOptions>() ?? new();
+
+        services.AddHttpClient<ITaskPlatformClient, HttpTaskPlatformClient>(httpClient =>
+            {
+                httpClient.BaseAddress = new Uri(options.BaseUrl);
+            })
+            .AddTaskPlatformResilience(options);
 
         return services;
     }

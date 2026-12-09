@@ -1,6 +1,8 @@
+using System.Net;
 using System.Net.Http.Json;
 using gxs_orders.Api.Application.Common.Integrations.TaskPlatform;
 using Microsoft.Extensions.Options;
+using Polly.Timeout;
 
 namespace gxs_orders.Api.Clients.TaskPlatform.Http;
 
@@ -54,5 +56,15 @@ public class HttpTaskPlatformClient : ITaskPlatformClient
         {
             throw new TaskPlatformException("No fue posible comunicarse con la plataforma de tareas.", ex.StatusCode, ex);
         }
+        catch (Exception ex) when (IsTimeout(ex, cancellationToken))
+        {
+            throw new TaskPlatformException("La plataforma de tareas no respondió a tiempo.", HttpStatusCode.RequestTimeout, ex);
+        }
+    }
+
+    private static bool IsTimeout(Exception exception, CancellationToken cancellationToken)
+    {
+        bool isTimeoutException = exception is TimeoutRejectedException or TaskCanceledException;
+        return isTimeoutException && !cancellationToken.IsCancellationRequested;
     }
 }
