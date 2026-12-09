@@ -64,6 +64,16 @@ https://localhost:7030/openapi/v1.json
    docker compose -f gxs_orders/docker-compose.yml up --build
    ```
 
+## Health checks
+Ambas APIs exponen (sin autenticación):
+
+| Endpoint | Descripción |
+|---|---|
+| `/health/live` | Liveness: el proceso responde (no revisa dependencias). |
+| `/health/ready` | Readiness: revisa la conexión a SQL Server. Devuelve `503` si falla. |
+
+En `docker-compose.yml`, `api` y `taskplatform` usan `/health/ready` como `healthcheck`, y `api` espera a que `taskplatform` esté `healthy`.
+
 ## Gestion de secretos
 Se utiliza la extensión de VS Code llamada .NET Core User Secrets para la gestión de secretos y evitar cualquier incidente de seguridad filtrando datos sensibles.
 
