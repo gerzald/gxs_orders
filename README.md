@@ -63,6 +63,11 @@ https://localhost:7030/openapi/v1.json
    ```
    docker compose -f gxs_orders/docker-compose.yml up --build
    ```
+### Creacion de base de datos y tablas
+La base de datos y su estructura se crea de manera automática con las Migrations de EntityFramework.
+
+Se hace Data Seed también con EF, que lo que hace es generar datos minimos necesarios para poder ejecutarse.
+
 
 ## Health checks
 Ambas APIs exponen (sin autenticación):
@@ -265,3 +270,26 @@ Se implementa este servicio para realizar la integración Trello. Diseñada y ab
 5. Dependency Inversion Principle
     - `ITaskPlatformClient`: si se quiere cambiar a futuro la plataforma, solo se crea esa implementacion y se inyecta.
     - `ITaskQueue`: se puede sustituir por otro sistema de gestion de colas.
+
+### Diagrama de funcionamiento Webhook e Idempotencia
+
+```mermaid
+sequenceDiagram
+    participant O as API gxs.Ordenes
+    participant I as API gxs.TaskPlatform
+    participant Q as RabbitMQ
+    participant T as Trello
+
+    O->>I: POST /tasks (Idempotency-Key + callback URL)
+    alt Referencia ya procesada
+        I-->>O: Respuesta guardada (sin reprocesar)
+    else Referencia nueva
+        I->>I: Registra la solicitud
+        I->>Q: Encola tarea
+        I-->>O: 202 Accepted
+        Q->>I: Consumer toma el mensaje
+        I->>T: Crea/actualiza tarjeta
+        T-->>I: Resultado
+        I->>O: Webhook (estado final)
+    end
+```
