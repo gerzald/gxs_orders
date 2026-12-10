@@ -29,14 +29,14 @@ https://localhost:7235/openapi/v1.json
 
 #### API de Ordenes
 ```
-https://localhost:7030/openapi/v1.json
+https://localhost:8080/openapi/v1.json
 ```
 
 ### Importar en Postman
 1. En Postman, clic en **Import** (arriba a la izquierda).
 2. Pegar la URL del documento y clic en **Import**:
    ```
-   https://localhost:7235/openapi/v1.json
+   https://localhost:8081/openapi/v1.json
    ```
 3. Para actualizar tras cambios en la API, volver a importar la misma URL y elegir **Replace** o **Merge**.
 
