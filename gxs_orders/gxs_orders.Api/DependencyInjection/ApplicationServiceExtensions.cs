@@ -2,13 +2,14 @@ using FluentValidation;
 using gxs_orders.Api.Application.Orders;
 using gxs_orders.Api.Application.Orders.Events;
 using gxs_orders.Api.Application.Orders.Integrations;
-using gxs_orders.Api.Application.Orders.Webhooks;
-using gxs_orders.Api.Controllers.Webhooks;
 using gxs_orders.Api.Application.Orders.Observers;
 using gxs_orders.Api.Application.Orders.States;
+using gxs_orders.Api.Application.Orders.Webhooks;
 using gxs_orders.Api.Application.Products;
 using gxs_orders.Api.Application.Products.Factories;
 using gxs_orders.Api.Application.Products.Validators;
+using gxs_orders.Api.Application.SeriesNumericas;
+using gxs_orders.Api.Controllers.Webhooks;
 
 namespace gxs_orders.Api.DependencyInjection;
 
@@ -38,6 +39,9 @@ public static class ApplicationServiceExtensions
         services.AddTransient<IOrderState, RechazadaState>();
         services.AddTransient<IOrderStateResolver, OrderStateResolver>();
         services.AddScoped<IOrderService, OrderService>();
+
+        // bonus 2
+        services.AddTransient<IFibonacciService, FibonacciService>();
 
         return services;
     }
